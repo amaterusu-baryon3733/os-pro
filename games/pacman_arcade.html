@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Pacman</title>
+    <style>
+/**
+ * Game Fonts
+ */
+@font-face {
+    font-family: "Whimsy TT";
+    font-style: normal;
+    font-weight: normal;
+    src: local("Whimsy TT"), url("data:font/ttf;base64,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AET/MwAWAEH/bQAWAD//MwAWADf/iwAXAC7/MwAWADX/MwAWADT/MwAWADP/NwAWADEAFAAWAC7/nAAXADv/kQAXADr/MwAXADn/ugAWACz/MwAWACv/MwAWACr/ZAAXAEn/MwAYAAcAIwAWACn/MwAYABYAFwAYABj/sAAWACb/bQAYAB7/8gAYACH/1wAYACT/zQAYACP/4wAYACf/1wAYACr/5QAYACD/4wAWACX/MwAYAC7/9gAYADEAFwAWACT/MwAYAEL/1wAYAEb/3QAYAEj/6QAZAAf/ZgAZAAj/UAAZAAn/MwAZABb/ZgAZABf/pgAZABn/eQAZABr/fwAZAB7/uAAZACH/kwAZACL/MwAZACP/qAAZACX/TAAZACf/jQAZACr/qAAZACz/PQAZAC7/mAAZADH/ZgAZAC3/MwAaABj/rAAaABn/iwAaABv/gwAaABz/8gAaACT/uAAaACb/1QAaACj/8AAaADEADgAaADP/rAAaAD//uAAaAEH/1QAaAEX/tgAaAEb/iQAaAEf/ogAaAEn/ugAbAAf/MwAbAAj/OQAbABQAJwAbABb/mAAbABj/4QAbABv/1wAbABwAHQAbAB//ywAbACYAEAAbADH/mAAbADT/3wAbADX/7AAbADcAHQAbADkADgAbADr/ywAbAEEAEAAbAEL/7AAbAET/1wAbAEb/2wAbAEf/9gAbAEkADgAcABb/0QAcABj/tAAcABv/7AAcACL/yQAcACT/xQAcACoADAAcACsAKwAcACwAEAAcAEUADAAcAEYAKwAcAEcAEAAdABj/0QAdABwAEgAdACT/8gAdADH/8AAdADQAHwAdADUAFwAdAD//8gAdAEUAFwAdAEYANQAdAEcAKQAdAEkAGwAeABcALQAeABj/5wAeABwAIwAeACQAGQAeACgAPwAeADH/1wAeADP/5wAeADQALwAeAD8AGQAeAEEAGQAeAEQALQAfAAcAEAAfAAj/5QAfABj/mgAfABv/dwAfACT/ogAfADX/iQAfAD//ogAfAEX/oAAgABj/wQAgACH/0QAgACT/ugAgACb/1QAgADH/3wAgADX/4wAgAD//ugAgAEX/2wAhABf/zwAhABj/QgAhABn/RgAhACIAFAAhACT/NQAhACX/MwAhACb/jwAhACn/MwAhACr/hwAhACv/MwAhACz/MwAhAC7/ngAhAEX/hwAhAEb/MwAhAEf/MwAiABj/cQAiABn/NwAiABz/xQAiACT/ZgAiACb/oAAiADH/xQAiADP/cQAiADT/NwAiADX/MwAiAD//ZgAiAEH/oAAiAEX/gwAjABj/wQAjACT/4QAjACb/8AAjADH/2QAjADQAEAAjADkACgAjAD//4QAjAEUAFAAjAEYAJwAkAAf/RgAkAAj/MwAkABb/SAAkABf/jQAkABj/dQAkABn/agAkABr/dwAkABv/YgAkABz/uAAkAB3/pAAkAB7/nAAkAB//OwAkACD/hQAkACH/dwAkACP/jQAkACL/MwAkADH/SAAkAC//SAAkADj/pAAkADv/hQAkAC7/mgAkAC3/PwAlAAf/MwAkACz/ZgAlABb/agAkACv/RAAkACr/kwAkACn/SAAlACH/wQAlACT/1QAlACX/wwAlACb/5QAlACr/5QAlACv/5QAlADH/agAlADT/4wAlADX/7gAlAD//1QAmAAcAFAAmAAj/zwAmABr/TAAmABv/PQAmACD/kwAmACH/yQAmACP/1QAmACX/MwAmACj/jwAmACn/MwAmACr/dwAmACv/MwAmACz/MwAmAC3/zQAmAC7/jwAnABj/zwAnABwAEAAnACT/7gAnACn/ywAnACr/9AAnACv/xwAnACz/6QAnAC4ADAAnADEAHwAnADT/3QAnADX/6QAnAD//7gAnAET/ywAnAEX/9AAnAEb/xwAnAEf/6QAoAAf/ugAoAAj/jwAoABz/xQAoAB0AGQAoACAAGwAoACL/kwAoACkAIQAoACoAEAAoACsALwAoACwAEgAoAEUAEAApAAf/jwApAAj/VgApABT/MwApABb/gwApABj/NwApACH/5QApACT/ogApACb/eQApACkAIwApADH/gwApADP/NwApADQAGwApADX/MwApADf/SgApADn/7gApAD//ogApAEIAFwApAEUAEgApAEYAMQApAEcAFAApAEgAIwApAEn/vgAqAAf/wwAqAAj/rAAqABb/pAAqABf/yQAqABj/qgAqABn/xwAqABz/7gAqACH/rAAqACT/wwAqACX/xQAqACb/1QAqACf/wQAqACj/4wAqADH/pAAqADT/xwAqADX/0QAqADf/7gAqAD3/gwAqAD7/wwAqAD//wwAqAED/xQAqAEP/4wArAAf/MwAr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") format("truetype");
+}
+
+
+
+/**
+ * Main Styles
+ */
+html, body {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: transparent;
+    backface-visibility: hidden;
+}
+html, body, input {
+    font-family: "Whimsy TT";
+    font-size: 18px;
+    line-height: 1.5em;
+    color: white;
+}
+
+h1 {
+    font-size: 6em;
+    font-weight: normal;
+    text-align: center;
+}
+h2 {
+    font-size: 4.5em;
+    text-align: center;
+}
+
+a {
+    color: rgb(204, 204, 204);
+    text-decoration: none;
+    font-size: 2em;
+    line-height: 3rem;
+    transition: all 0.2s;
+    outline: none;
+}
+    a:hover {
+        color: white;
+        font-size: 2.5em;
+    }
+
+
+#container {
+    position: absolute;
+    top: 50%;
+    bottom: 50%;
+    left: 50%;
+    right: 50%;
+    margin-top: -18.5em;
+    margin-left: -16em;
+    width: 30em;
+    height: 35em;
+    box-shadow: inset 0 0 0 999px rgb(0, 0, 0);
+    border: 1em solid rgba(0, 0, 0, 0.4);
+}
+
+
+
+/**
+ * Game Design
+ */
+.board,
+.screen,
+.game {
+    position: absolute;
+    top: 1em;
+    left: 1em;
+}
+
+
+
+/**
+ * Show / Hide
+ */
+.mainScreen .main,
+.gameOver   .input,
+.highScores .high,
+.help       .controls {
+    display: block;
+}
+
+.display {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+
+
+/**
+ * MainScreen Design
+ */
+.main ul {
+    text-align: center;
+    padding: 0;
+    margin-top: 21em;
+}
+.main li {
+    list-style: none;
+}
+
+
+
+/**
+ * High Scores Design
+ */
+.high {
+    text-align: center;
+}
+.scores {
+    text-align: center;
+    font-size: 1.7em;
+}
+    .scores .titles,
+    .scores .scores,
+    .help   .titles,
+    .help   .scores {
+        float: left;
+        clear: both;
+        width: 100%;
+    }
+    .scores .titles {
+        margin-bottom: 0.3em;
+        color: rgb(255, 255, 51);
+    }
+
+    .scores .left,
+    .scores .right,
+    .help   .left,
+    .help   .right {
+        float: left;
+        width: 40%;
+        margin-bottom: 0.3em;
+    }
+    .scores .left,   .help .left   { text-align: right; }
+    .scores .right,  .help .right  { text-align:  left; }
+    .scores .middle, .help .middle {
+        float: left;
+        width: 20%;
+        text-align: center;
+        margin-bottom: 0.3em;
+    }
+
+.none {
+    font-size: 2em;
+    margin: 5em 0 0 0;
+    color: rgb(255, 255, 51);
+}
+
+.restore, .back {
+    position: absolute;
+    bottom: 0.8em;
+}
+    .restore { left:  0.8em; }
+    .back    { right: 0.8em; }
+
+
+
+/**
+ * Game Over Design
+ */
+.input {
+    text-align: center;
+}
+.input p {
+    font-size: 2em;
+    color: rgb(255, 255, 51);
+    margin-top: 4em;
+}
+.input input {
+    background-color: transparent;
+    border-color: rgb(0, 51, 255);
+    border-radius: 0.6em;
+    padding: 0.5em;
+    font-size: 1.5em;
+    margin-right: 0.5em;
+}
+.input input:focus {
+    outline: none;
+}
+.restart {
+    display: block;
+    margin-top: 2em;
+}
+
+
+
+/**
+ * Controls Design
+ */
+.controls ol {
+    box-sizing: border-box;
+    width: 95%;
+    margin: 0 auto;
+    font-size: 2em;
+    line-height: 0.9em;
+    color: rgb(255, 255, 51);
+}
+.controls ol li {
+    margin-bottom: 0.7em;
+}
+.controls ol li span {
+    color: white;
+    font-size: 0.7em;
+}
+
+.controls a {
+    float: right;
+    margin-right: 5%;
+}
+
+
+
+/**
+ * Audio Button
+ */
+.audio {
+    position: absolute;
+    bottom: 2em;
+    left: 12em;
+    width: 4em;
+    height: 2.2em;
+    cursor: pointer;
+}
+.audio:hover {
+    transform: scale(1.2);
+    transition: all 0.2s;
+}
+
+.audio .triangle {
+    position: absolute;
+    bottom: 0.2em;
+    left: 0.2em;
+    border: 1em solid transparent;
+    border-right-color: rgb(204, 204, 204);
+}
+    .audio:hover .triangle { border-right-color: white; }
+
+.audio .box {
+    position: absolute;
+    bottom: 0.9em;
+    left: 1.1em;
+    height: 0.6em;
+    width: 0.5em;
+    background-color: rgb(204, 204, 204);
+}
+    .audio:hover .box { background-color: white; }
+
+.waves {
+    position: absolute;
+    bottom: 0;
+    left: 2em;
+}
+    .waves div {
+        position: absolute;
+        left: 0;
+        background-color: rgb(204, 204, 204);
+        border-radius: 0 20em 20em 0;
+    }
+    .waves div:nth-child(1) {
+        bottom: 0.3em;
+        width:  1.8em;
+        height: 1.8em;
+    }
+    .waves div:nth-child(2) {
+        bottom: 0.5em;
+        width:  1.4em;
+        height: 1.4em;
+    }
+    .waves div:nth-child(3) {
+        bottom: 0.7em;
+        width:  1em;
+        height: 1em;
+    }
+    .waves div:nth-child(4) {
+        bottom: 0.9em;
+        width:  0.6em;
+        height: 0.6em;
+    }
+
+    .audio:hover .waves div {
+        background-color: white;
+    }
+    .waves div:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        right: 0.1em;
+        top: 0;
+        background-color: black;
+        border-radius: 0 20em 20em 0;
+    }
+</style>
+    <script type="module">
+import Animations   from "./animations/Animations.js";
+import Board        from "./board/Board.js";
+import Blob         from "./Blob.js";
+import Demo         from "./demo/Demo.js";
+import Display      from "./Display.js";
+import Food         from "./Food.js";
+import Fruit        from "./Fruit.js";
+import Ghosts       from "./ghosts/Ghosts.js";
+import HighScores   from "./HighScores.js";
+import Score        from "./score/Score.js";
+
+// Utils
+import KeyCode      from "../../utils/KeyCode.js";
+import Sounds       from "../../utils/Sounds.js";
+import Utils        from "../../utils/Utils.js";
+
+// Variables
+let board      = null;
+let display    = null;
+let demo       = null;
+let animations = null;
+let sounds     = null;
+let scores     = null;
+let score      = null;
+let food       = null;
+let fruit      = null;
+let ghosts     = null;
+let blob       = null;
+let animation  = null;
+let startTime  = null;
+let actions    = null;
+let shortcuts  = null;;
+
+
+
+/**
+ * Calls the Game Over animation and then deletes the game data
+ * @returns {Void}
+ */
+function gameOver() {
+    display.set("ready");
+    animations.gameOver(() => {
+        food   = null;
+        fruit  = null;
+        ghosts = null;
+        blob   = null;
+
+        board.clearAll();
+        display.set("gameOver").show();
+        scores.setInput();
+    });
+}
+
+/**
+ * Creates the Blob and the Ghosts, and starts the Ready animation
+ * @param {Boolean} newLife
+ * @returns {Void}
+ */
+function createPlayers(newLife) {
+    ghosts = new Ghosts(board, newLife ? ghosts : null);
+    blob   = new Blob(board);
+
+    blob.draw();
+    ghosts.draw();
+    animations.ready(() => display.set("playing"));
+}
+
+
+
+/**
+ * Called when the Blob enters a new tile
+ * @returns {Void}
+ */
+function blobEating() {
+    const tile   = blob.tile;
+    const atPill = food.isAtPill(tile);
+
+    if (atPill) {
+        const value = food.eatPill(tile);
+        const total = food.getLeftPills();
+
+        fruit.add(total);
+        score.pill(value);
+        ghosts.resetPenTimer();
+        ghosts.checkElroyDots(total);
+
+        if (value === board.level.energizerValue) {
+            ghosts.frighten(blob);
+        }
+        sounds.play(blob.getSound());
+
+    } else if (fruit.isAtPos(tile)) {
+        const text = score.fruit();
+        fruit.eat();
+        animations.fruitScore(text, board.fruitTile);
+    }
+    blob.onEat(atPill, ghosts.areFrighten());
+}
+
+/**
+ * Called to do the crash etween a ghost and th blob
+ * @returns {Void}
+ */
+function ghostCrash() {
+    ghosts.crash(blob.tile, (eyesCounter, tile) => {
+        const text = score.kill(eyesCounter);
+        animations.ghostScore(text, tile);
+        sounds.play("kill");
+    }, () => {
+        board.clearGame();
+        animations.death(blob, newLife);
+        sounds.play("death");
+    });
+}
+
+
+
+/**
+ * Called after the Blob dies
+ * @returns {Void}
+ */
+function newLife() {
+    const hasLives = score.died();
+    if (hasLives) {
+        display.set("ready");
+        createPlayers(true);
+    } else {
+        gameOver();
+    }
+}
+
+/**
+ * Called after we get to a new level
+ * @returns {Void}
+ */
+function newLevel() {
+    animations.newLevel(board.level.get(), () => {
+        food  = new Food(board);
+        fruit = new Fruit(board);
+
+        board.clearGame();
+        food.draw();
+        score.draw();
+        createPlayers(false);
+    });
+}
+
+
+
+/**
+ * Request an animation frame
+ * @returns {Void}
+ */
+function requestAnimation() {
+    startTime = new Date().getTime();
+    animation = window.requestAnimationFrame(() => {
+        const time  = new Date().getTime() - startTime;
+        const speed = (time / 16) * 1.5;
+
+        if (speed > 5) {
+            return requestAnimation();
+        }
+
+        if (display.isMainScreen) {
+            demo.animate(time, speed);
+        } else if (animations.isAnimating) {
+            animations.animate(time);
+        } else if (display.isPlaying) {
+            board.clearGame();
+            food.wink();
+            fruit.reduceTimer(time);
+            ghosts.animate(time, speed, blob);
+            const newTile = blob.animate(speed);
+            animations.animate(time);
+
+            if (newTile) {
+                ghosts.setTargets(blob);
+                blobEating();
+            }
+            if (food.getLeftPills() === 0) {
+                score.newLevel();
+                animations.endLevel(newLevel);
+            }
+            ghostCrash();
+        }
+        requestAnimation();
+    });
+}
+
+/**
+ * Cancel an animation frame
+ * @returns {Void}
+ */
+function cancelAnimation() {
+    window.cancelAnimationFrame(animation);
+}
+
+
+
+/**
+ * Starts a new Game
+ * @returns {Void}
+ */
+function newGame() {
+    display.set("ready").show();
+    cancelAnimation();
+
+    score = new Score(board);
+    food  = new Food(board);
+    fruit = new Fruit(board);
+
+    demo.destroy();
+    board.start();
+    food.draw();
+    score.draw();
+
+    createPlayers(false);
+    requestAnimation();
+    sounds.play("start");
+}
+
+/**
+ * Toggles the Game Pause
+ * @returns {Void}
+ */
+function togglePause() {
+    if (display.isPaused) {
+        display.set("playing");
+        animations.endAll();
+    } else {
+        display.set("paused");
+        animations.paused();
+    }
+}
+
+/**
+ * Show the High Scores
+ * @returns {Void}
+ */
+function showHighScores() {
+    display.set("highScores").show();
+    scores.show();
+}
+
+/**
+ * Saves the High Score
+ * @returns {Void}
+ */
+function saveHighScore() {
+    if (scores.save(score.level, score.score)) {
+        showHighScores();
+    }
+}
+
+
+
+/**
+ * Creates a shortcut object
+ * @returns {Void}
+ */
+function createActionsShortcuts() {
+    actions = {
+        play       : () => newGame(),
+        pause      : () => togglePause(),
+        highScores : () => showHighScores(),
+        help       : () => display.set("help").show(),
+        sound      : () => sounds.toggle(),
+        save       : () => saveHighScore(),
+        retore     : () => scores.restore(),
+        mainScreen : () => display.set("mainScreen").show(),
+    };
+
+    shortcuts = {
+        mainScreen : {
+            Enter : "play",
+            Space : "play",
+            Down  : "play",
+            H     : "highScores",
+            C     : "help",
+            M     : "sound",
+        },
+        playing : {
+            P     : "pause",
+            Space : "pause",
+            M     : () => sounds.toggle(),
+            Left  : () => blob.makeTurn({ x: -1, y:  0 }),
+            Up    : () => blob.makeTurn({ x:  0, y: -1 }),
+            Right : () => blob.makeTurn({ x:  1, y:  0 }),
+            Down  : () => blob.makeTurn({ x:  0, y:  1 }),
+        },
+        paused : {
+            P     : "pause",
+            Space : "pause",
+        },
+        gameOver : {
+            Enter : () => saveHighScore(),
+            B     : () => display.set("mainScreen").show(),
+        },
+        highScores : {
+            B     : () => display.set("mainScreen").show(),
+            R     : () => scores.restore()
+        },
+        help : {
+            B     : () => display.set("mainScreen").show(),
+        }
+    };
+}
+
+/**
+ * Stores the used DOM elements and initializes the Event Handlers
+ * @returns {Void}
+ */
+function initDomListeners() {
+    document.body.addEventListener("click", (e) => {
+        const element = Utils.getTarget(e);
+        if (actions[element.dataset.action]) {
+            actions[element.dataset.action](element.dataset.data || undefined);
+            e.preventDefault();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        const code = KeyCode.keyToCode(e.keyCode, true);
+        if (shortcuts[display.current] && shortcuts[display.current][code]) {
+            if (typeof shortcuts[display.current][code] === "string") {
+                actions[shortcuts[display.current][code]]();
+            } else {
+                shortcuts[display.current][code]();
+            }
+            e.preventDefault();
+        }
+    });
+}
+
+/**
+ * Destroys the demo when the display changes
+ * @returns {Void}
+ */
+function onShow() {
+    if (!display.isMainScreen) {
+        demo.destroy();
+    }
+}
+
+/**
+ * The main Function
+ * @returns {Void}
+ */
+function main() {
+    board      = new Board();
+    display    = new Display(onShow);
+    demo       = new Demo(board);
+    animations = new Animations(board);
+    sounds     = new Sounds("pacman.sound");
+    scores     = new HighScores();
+
+    createActionsShortcuts();
+    initDomListeners();
+    requestAnimation();
+}
+
+// Load the game
+window.addEventListener("load", main, false);
+
+</script>
+</head>
+
+<body>
+    <div id="container" class="mainScreen">
+        <canvas class="board"></canvas>
+        <canvas class="game"></canvas>
+        <canvas class="screen"></canvas>
+
+        <div class="main display">
+            <ul>
+                <li><a href="#" data-action="play"><u>S</u>tart Game</a></li>
+                <li><a href="#" data-action="highScores"><u>H</u>igh Scores</a></li>
+                <li><a href="#" data-action="help"><u>C</u>ontrols</a></li>
+            </ul>
+            <div class="audio" data-action="sound">
+                <div class="waves">
+                    <div></div><div></div>
+                    <div></div><div></div>
+                </div>
+                <div class="triangle"></div>
+                <div class="box"></div>
+            </div>
+        </div>
+
+        <div class="input display">
+            <h2>Game Over</h2>
+            <p>Your name:</p>
+            <input type="text" />
+            <a href="#" data-action="save">Ok</a>
+            <a class="restart" href="#" data-action="mainScreen"><u>N</u>ew Game</a>
+        </div>
+
+        <div class="high display">
+            <h2>High Scores</h2>
+            <div class="scores"></div>
+            <div class="none">No scores available</div>
+            <a class="restore" href="#" data-action="restore"><u>R</u>estore</a>
+            <a class="back" href="#" data-action="mainScreen"><u>B</u>ack</a>
+        </div>
+
+        <div class="controls display">
+            <h1>Controls</h1>
+            <ol>
+                <li><span>Use the arrows or WASD keys to move the blob.</span></li>
+                <li><span>Space or P will pause the game.</span></li>
+                <li><span>M will trigger the sound on or off.</span></li>
+                <li><span>Use the links or keys (underline letters) to navigate throught the screens.</span></li>
+            </ol>
+            <a href="#" data-action="mainScreen"><u>B</u>ack</a>
+        </div>
+    </div>
+</body>
+</html>

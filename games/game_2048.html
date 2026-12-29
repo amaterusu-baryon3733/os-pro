@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+*{
+    margin: 0;
+    padding: 0;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    color: #776e65;
+}
+
+html{
+    scroll-behavior: smooth;
+}
+
+body{
+    background-color: antiquewhite;
+}
+
+.container{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.head{
+    width: 25rem;
+    height: 9.375rem;
+    margin-top: 2rem;
+}
+
+.new-game{
+    text-decoration: none;
+}
+
+.score{
+    color: white;
+    background-color: #776e65;
+    height: 1.875rem;
+    width: 5.625rem;
+    border-radius: 0.2rem;
+    float: right;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.title{
+    font-size: 3.75rem;
+    font-weight: bold;
+}
+
+.new-game:hover{
+    cursor: pointer;
+}
+
+.board{
+    height: 25rem;
+    width: 25rem;
+    background: #cdc1b5;
+    border: 0.3125rem solid  #bbada0;
+    border-radius: 0.3125rem;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.tile{
+    height: 5.625rem;
+    width: 5.625rem;
+    border: 0.3125rem solid #bbada0;
+    font-size: 3.125rem;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: 500ms all linear;
+}
+
+
+.b2 {
+    background-color: #eee4da;
+    color: #727371;
+}
+
+.b4 {
+    background-color: #ece0ca;
+    color: #727371;
+}
+
+.b8 {
+    background-color: #f4b17a;
+    color: white;
+}
+
+.b16{
+    background-color: #f59575;
+    color: white;
+}
+
+.b32{
+    background-color: #f57c5f;
+    color: white;
+}
+
+.b64{
+    background-color: #f65d3b;
+    color: white;
+}
+
+.b128{
+    background-color: #edce71;
+    color: white;
+}
+
+.b256{
+    background-color: #edcc63;
+    color: white;
+}
+
+.b512{
+    background-color: #edc651;
+    color: white;
+}
+
+.b1024{
+    background-color: #eec744;
+    color: white;
+}
+
+.b2048{
+    background-color: #ecc230;
+    color: white;
+}
+
+.b4096 {
+    background-color: #fe3d3d;
+    color: white;
+}
+
+.b8192 {
+    background-color: #ff2020;
+    color: white;
+}
+
+.footer{
+    width: 25rem;
+    height: 12.5rem;
+    margin-top: 5rem;    
+}
+
+p{
+    font-size: 1.1rem;
+}
+
+.arrow-keys, .key{
+    display: none;
+}
+
+.key{
+    height: 5rem;
+    width: 5rem;
+    border-radius: 0.5rem;
+    align-items: center;
+    justify-content: center;
+    background-color: #bbada0;
+    margin: 0.5rem;
+}
+
+.key img{
+    width: 4.5rem;
+}
+
+#keyup{
+    align-items: center;
+    justify-content: center;
+}
+
+@media only screen and (max-width: 500px) {
+    :root {
+        font-size: 12px;
+    }
+    .tile{
+        height: 5.75rem;
+        width: 5.75rem;
+    }
+    .arrow-keys, .key{
+        display: flex;
+    }
+    .footer{
+        margin-top: 2rem;
+    }  
+}
+
+@media only screen and (max-width: 400px) {
+    :root {
+        font-size: 10px;
+    }
+    .arrow-keys, .key{
+        display: flex;
+    }
+    .tile{
+        height: 5.65rem;
+        width: 5.65rem;
+    }
+    .footer{
+        margin-top: 2rem;
+    }  
+}
+</style>
+    <title>2048</title>
+</head>
+<body>
+    <div id="top" class="container">
+
+        <div class="head">
+            <span class="title">2048</span>
+            <span class="score" id="score">Score: 0</span>
+            <br><br>
+            <span class="intro">Join the tiles to get to <b>2048</b><br><a href="#howTo"><b>How to Play!</b></a></span>
+            <a href="./../2048-Game/index.html" class="new-game score">New Game</a>
+        </div>
+
+        <div class="board" id="board">
+            
+        </div>
+        
+        <div class="key" id="keyup">
+            <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAsTAAALEwEAmpwYAAABhklEQVR4nO3Yu0oDQRTG8b9YqEXANoVdGksL9Q1SeKvVRitfwdbWdL6AaGOtlb5BbCxt7AJRO8FCFBQjA7sQFknm7HV2+X5wIEXYOSeZy9kBERERERERESnDHvAchfvcWDPACfALjMbiDJilYVrAdaLQ8bgDFmmIDvA4odg4noBlaq4LvHkUG8c7sE1NHQHfhmLj+AGOqZE54DxFocm4AhYIXBvo51BsHA/AEoFaBYaehQyN33XPDsou8GH81yyz4Qs4JOBmYuS5Lq3rvdImpTWlmbDsvJYdvZImpePZTFjOVsuZXWqT0i0wsSJ+yEwsU+825dRzS+Ump6WSWtmbS7wZVtKktI3Hx0HFx10mK8DAc0D3Qr+WT52ZclhPO9AG8Ok5UD+aCUVxz773zMXlvJlmkIHnABfAPMVzY1x65uRyN6tsh8zppDAL+UXdpxcwC/0qZlqTYpZnM1GUSU2K2UviAaeBXqe6nHr/vEOb7QCvNbow34/ydbFVdTIiIiIiIiIiIpTmD3gtrZ5EQjZiAAAAAElFTkSuQmCC" alt="">
+        </div>
+        <div class="arrow-keys">
+            <div class="key" id="keyleft">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAsTAAALEwEAmpwYAAABaElEQVR4nO3aO0pDURSF4R8FH0XA0mhlk8JOQR2BTdTSwmDlEKKTkAzBVE7BJrY2aSwVbMXExkIsxMInG3JERHNOyqy9P7hdmkVybxbrXAghhBCG2QJugc9f1z2wg5g14OWPsOnqI6QK9IaElQo8A3QzYe1qIKJdEPYYEUcFYTvAJAI2gbdM2BtgDgE14DET9glYRkAFuM6EfQfqCJgAzgru2yYiWgVhTxGxXxD2EphFwCrwnAlrfXkRAfPAXSasdeh1HNXGA0S0ozYStXHs1aI2ErVRQstTbWwUhO0O/pcl9DNhbaBbQEivILAtkzL2vP2kGSyLbh5ao6wZhwipAFcFe5WdIclYAh68LJI/N+dXL5tz0iy4n89VThWSE08DgJkCLjxNPKOMeBsIWfE00ya7wIeXIT6J+on4YZqJ+knUT1zXz07UzzE3XXjCaDOSjKqnVw9dvlya1P95fdi+/e3vT4UQQkDfF4qerZbOyP3pAAAAAElFTkSuQmCC" alt="">
+            </div>
+            <div class="key" id="keydown">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAsTAAALEwEAmpwYAAABjElEQVR4nO3Yvy5EQRTH8e9GsRQS7Ra6bZQKvMEtCDUaqn0FrZZuX0Bo1DregEapURHrTyVRCAkxMskWInZ3zuy9dybx+yQn2WIz59w/M+fkgoiIiIiIiIjIf7IGPAGPwCb52+jX6mtejVngAXA/Yh+YID++pr1ftd7HLOT+iDNghnxMAycDajVzA+IamCO9NnA1pE4zNyReYvdJSQrgeUSNZm5EfAI71K8DfATUZ3YbsKiPI2CS6vkch4E13cQkWAHeAhNcAC2q49c+D6zF17wcm2je8KR9K1gq9zqjalis8+6+A9uUZx14Dcx9CcyWlbgJHAQm9tEdc0hpALvAV2C+Y2CKhCekG2NIGTZMJOkURUAPjB1SRg0TyWaBdgWFVXkjS1Hmq2fZKqcp5/lG/3BxkYdL3Ydh0vZhbXdbZGYB6AVeQM/4X792llqGp2Z5G7LWNO7L0P2evY7h5LWc6FkrDL01hw8LtQ4puXw6qmVISTpM1D2kZDNMVPnB3PfWu/5vEREREREREaFa3wP+rZ8++etvAAAAAElFTkSuQmCC" alt="">
+            </div>
+            <div class="key" id="keyright">
+                <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAsTAAALEwEAmpwYAAABYUlEQVR4nO2av0rDUBhHDxU0DgXHVieXDI6F+gZdFHH2z6KP0PoSpY9gpr6Ci7NLF0cFR0WNiygO4qASuRAXKb13k/6+78DdcyC5OflywXEcx7HBLlAC1Z91B2whyNMU2d/1AXQRo5whHNYD0EaIvYhwWBNgCSGGCdJjhGgAZwnSfYRoAlcR4W+1nXsdeI5IvwEbCNEDPiPSN8AKQvQTnudzYAEhThOkw+4uwyJwkSB9jBAt4D4iHPJzEyE6wHtEOuTpGkIcJNzal8AyQgw9P/H8rBTzMwdePD/Rz8+BxfwsrOVnVo9/YtJhjCRDux70zRIOeSrDqiXhzNotXVjatE4svZZ6wJeVuVcOvFpJyyZwbeXjoWHt78TI0gDg0NKIp2NpiNeyNKbNErPxCBEKz0Y8G+ee3LMRz0YJRpaycT9BdlK/l+XPWlaKRw9La4dLd4DHKbK3wPZ/X5zjOI7DHPADKbWtqJT2+RgAAAAASUVORK5CYII=" alt="">
+            </div>
+        </div>
+
+        <div class="footer">
+            <p id="howTo"><b>HOW TO PLAY: </b>Use your arrow keys to move the tiles. Tiles with the same number merge into one when they touch. Add them up to reach 2048!</p>
+            <a href="#top"><b>Start Playing!</b></a>
+            <br><br><br>
+            <p>Created by <b><a href="https://github.com/BasimAhmedKhan" target="_blank">Basim Khan</a></b>. Based on 2048 by <b><a href="https://play2048.co/" target="_blank">Gabriele Cirulli.</a></b>.</p>
+        </div>
+
+    </div>
+    <script >
+var board;
+var score = 0;
+var rows = 4;
+var columns = 4;
+
+window.onload = function() {
+    setGame();
+}
+
+function setGame() {
+
+    board = [
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0]
+    ]
+
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < columns; c++) {
+            let tile = document.createElement("div");
+            tile.id = r.toString() + "-" + c.toString();
+            let num = board[r][c];
+            updateTile(tile, num);
+            document.getElementById("board").append(tile);
+        }
+    }
+    
+    setTwo();
+    setTwo();
+
+}
+
+function updateTile(tile, num) {
+    tile.innerText = "";
+    tile.classList.value = "";
+    tile.classList.add("tile");
+    if (num > 0) {
+        tile.innerText = num.toString();
+        if (num <= 4096) {
+            tile.classList.add("b"+num.toString());
+        } else {
+            tile.classList.add("b8192");
+        }                
+    }
+}
+
+document.addEventListener('keyup', (e) => {
+    if (e.code == "ArrowLeft") {
+        slideLeft();
+        setTwo();
+    }
+    else if (e.code == "ArrowRight") {
+        slideRight();
+        setTwo();
+    }
+    else if (e.code == "ArrowUp") {
+        slideUp();
+        setTwo();
+
+    }
+    else if (e.code == "ArrowDown") {
+        slideDown();
+        setTwo();
+    }
+    document.getElementById("score").innerText = "Score: " + score;
+})
+
+// For Mobile Devices 
+
+document.getElementById("keyup").addEventListener("click", (e) => {
+    slideUp();
+    setTwo();
+});
+document.getElementById("keydown").addEventListener("click", (e) => {
+    slideDown();
+    setTwo();
+});
+document.getElementById("keyright").addEventListener("click", (e) => {
+    slideRight();
+    setTwo();
+});
+document.getElementById("keyleft").addEventListener("click", (e) => {
+    slideLeft();
+    setTwo();
+});
+
+
+window.addEventListener("keydown", function(e) {
+    if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+        e.preventDefault();
+    }
+}, false);
+
+function filterZero(row){
+    return row.filter(num => num != 0); 
+}
+
+function slide(row) {
+    //[0, 2, 2, 2] 
+    row = filterZero(row); //[2, 2, 2]
+    for (let i = 0; i < row.length-1; i++){
+        if (row[i] == row[i+1]) {
+            row[i] *= 2;
+            row[i+1] = 0;
+            score += row[i];
+        }
+    } 
+    row = filterZero(row); 
+    while (row.length < columns) {
+        row.push(0);
+    } 
+    return row;
+}
+
+function slideLeft() {
+    for (let r = 0; r < rows; r++) {
+        let row = board[r];
+        row = slide(row);
+        board[r] = row;
+        for (let c = 0; c < columns; c++){
+            let tile = document.getElementById(r.toString() + "-" + c.toString());
+            let num = board[r][c];
+            updateTile(tile, num);
+        }
+    }
+}
+
+function slideRight() {
+    for (let r = 0; r < rows; r++) {
+        let row = board[r];       
+        row.reverse();              
+        row = slide(row)            
+        board[r] = row.reverse();   
+        for (let c = 0; c < columns; c++){
+            let tile = document.getElementById(r.toString() + "-" + c.toString());
+            let num = board[r][c];
+            updateTile(tile, num);
+        }
+    }
+}
+
+function slideUp() {
+    for (let c = 0; c < columns; c++) {
+        let row = [board[0][c], board[1][c], board[2][c], board[3][c]];
+        row = slide(row);
+        for (let r = 0; r < rows; r++){
+            board[r][c] = row[r];
+            let tile = document.getElementById(r.toString() + "-" + c.toString());
+            let num = board[r][c];
+            updateTile(tile, num);
+        }
+    }
+}
+
+function slideDown() {
+    for (let c = 0; c < columns; c++) {
+        let row = [board[0][c], board[1][c], board[2][c], board[3][c]];
+        row.reverse();
+        row = slide(row);
+        row.reverse();
+        for (let r = 0; r < rows; r++){
+            board[r][c] = row[r];
+            let tile = document.getElementById(r.toString() + "-" + c.toString());
+            let num = board[r][c];
+            updateTile(tile, num);
+        }
+    }
+}
+
+function setTwo() {
+    if (!hasEmptyTile()) {
+        return;
+    }
+    let found = false;
+    while (!found) {
+        let r = Math.floor(Math.random() * rows);
+        let c = Math.floor(Math.random() * columns);
+        if (board[r][c] == 0) {
+            board[r][c] = 2;
+            let tile = document.getElementById(r.toString() + "-" + c.toString());
+            tile.innerText = "2";
+            tile.classList.add("b2");
+            found = true;
+        }
+    }
+}
+
+function hasEmptyTile() {
+    let count = 0;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < columns; c++) {
+            if (board[r][c] == 0) { 
+                return true;
+            }
+            
+        }
+    }
+    return false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<head>
+	<title>Connect 4</title>
+	<style>
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+table, caption, tbody, tfoot, thead, tr, th, td,
+article, aside, canvas, details, embed, 
+figure, figcaption, footer, header, hgroup, 
+menu, nav, output, ruby, section, summary,
+time, mark, audio, video {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 100%;
+	font: inherit;
+	vertical-align: baseline;
+	box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+/* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, 
+footer, header, hgroup, menu, nav, section {
+	display: block;
+}
+body {
+	line-height: 1;
+}
+ol, ul {
+	list-style: none;
+}
+blockquote, q {
+	quotes: none;
+}
+blockquote:before, blockquote:after,
+q:before, q:after {
+	content: '';
+	content: none;
+}
+table {
+	border-collapse: collapse;
+	border-spacing: 0;
+}
+a, u {
+    text-decoration: none;
+    color: #000;
+    cursor: pointer;
+}
+</style>
+	<style>
+body {
+	background: rgba(239,234,193,1);
+	font-family: 'VT323', monospace;
+}
+
+h1 {
+	font-size: 20pt;
+	font-family: 'Courier New', fixed-width;
+	font-weight: 500;
+	padding: 0.6% 0 0.2% 0;
+	width: 100%;
+	background-color: #003b46;
+	color: #fff;
+}
+
+#board-container {
+	/*background-color: #fff;*/
+	width: 80%;
+	max-width: 660px;
+	height: 66vh;
+	max-height: 700px;
+	margin: 0 auto 0 auto;
+
+	/*FLEX PROPERTIES*/
+	display: -webkit-box;
+	display: -moz-box;
+	display: -ms-flexbox;
+	display: -webkit-flex;
+	display: flex;
+
+	flex-direction: row;
+	flex-flow: row nowrap;
+	justify-content: space-around;
+	/*align-items: stretch;*/
+
+	z-index: 0;
+}
+
+.column {
+	width: 12%;
+	height: 100%;
+	/*background-color: #e3e3e3;*/
+	margin: auto;
+	border-bottom: 1px #000 solid;
+	/*box-shadow: 0px 7px 5px grey;*/
+	display: flex;
+	flex-wrap: wrap;
+	flex-direction: column-reverse;
+
+	background: rgba(0,0,0, 0.05);
+}
+
+.column:hover {
+	box-shadow: 0px 7px 5px grey;
+
+}
+
+.centerAll {
+	margin: 0 auto;
+	text-align: center;
+
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+}
+
+.centerH {
+	margin: 0 auto;
+	text-align: center;
+}
+
+#headWrapper {
+	width: 100%;
+	height: 15vh;
+	position: relative;
+	max-width: 100%;
+}
+
+#contentWrapper {
+	width: 100%;
+	max-width: 100%;
+	height: 66vh;
+}
+
+.circle {
+	width: 100px;
+	height: 100px;
+	-moz-border-radius: 50px;
+	-webkit-border-radius: 50px;
+	border-radius: 50px;
+
+	-webkit-transition: margin 0.1s 0.1s ease-out;
+	transition: margin 0.1s 0.1s ease-out;
+	-o-transition: margin 0.1s 0.1s ease-out;
+	-moz-transition: margin 0.1s 0.1s ease-out;
+}
+
+.placedPiece {
+	width: 90%;
+	padding-top: 90%;
+	-moz-border-radius: 50px;
+	-webkit-border-radius: 50px;
+	border-radius: 50px;
+
+	-webkit-transition: margin 0.1s 0.1s ease-out;
+	transition: margin 0.1s 0.1s ease-out;
+	-o-transition: margin 0.1s 0.1s ease-out;
+	-moz-transition: margin 0.1s 0.1s ease-out;
+
+	margin: 1vw auto 0 auto;
+}
+
+.smallCircle {
+	width: 24px;
+	height: 24px;
+	-moz-border-radius: 12px;
+	-webkit-border-radius: 12px;
+	border-radius: 12px;
+}
+
+.btn {
+	padding: 4px 0;
+	border-radius: 22px;
+	border: 2px #3e3e3e solid;
+	font-size: 2.2vw;
+	cursor: pointer;
+	max-width: 200px;
+}
+
+.green {
+	background: rgba(50,165,98,1);
+}
+
+.container-3 {
+	display: flex;
+	flex-direction: row;
+	width: 500px;
+	margin: 0 auto;
+	flex-wrap: nowrap;
+	justify-content: center;
+	width: 70%;
+	padding: 10px 0 0 0;
+
+	/*background-color: #fff;*/
+}
+
+.container {
+	margin: 0 2px;
+	width: 100px;
+	flex-grow: 1;
+
+	/*background-color: #000;*/
+}
+
+.pName {
+	font-size: 2.5vw;
+	width: 100%;
+	font-family: 'VT323', monospace;
+	text-align: center;
+}
+
+.score {
+	font-size: 2.1vw;
+}
+.activePiece {
+	z-index: 1;
+}
+
+.notifications {
+	font-size: 1.5vw;
+}
+
+.player-0 {background-color: #D74E4F;}
+.player-1 {background-color: #300C33;}
+.displayNone {display: none;}
+
+@media	only screen and (-webkit-min-device-pixel-ratio: 1.3),
+	only screen and (-o-min-device-pixel-ratio: 13/10),
+	only screen and (min-resolution: 120dpi) {
+		
+		.pName {
+			font-size: 4vw;
+		}
+		.score {
+			font-size: 4.2vw;
+		}
+		.btn {
+			font-size: 4.2vw;
+		}
+		.notifications {
+			font-size: 3.5vw;
+		}
+
+	}
+</style>
+	<link href="https://fonts.googleapis.com/css?family=VT323" rel="stylesheet">
+</head>
+<body>
+	<div id="headWrapper">
+		<div class="centerH">
+			<h1 id="header" class="header">
+				Connect 4
+			</h1>
+
+			<div class="container-3">
+				
+				<div id="p1-container" class="container">
+					<div class="smallCircle player-0 centerH"></div>
+					<input id="p0-name" class="pName" type="text" name="p1" value="Player 1">
+					<div class="score" id="p0-score">
+						0
+					</div>
+				</div>
+
+				<div class="container">
+					<div id="new-game" class="btn green centerH">
+						Reset
+					</div>
+					<div id="notify" class="notifications">
+						Some notifications!
+					</div>
+				</div>
+				
+
+				<div id="p2-container" class="container">
+					<div class="smallCircle player-1 centerH"></div>
+
+					<input id="p1-name" class="pName" type="text" name="p2" value="Player 2">
+
+					<div class="score" id="p1-score">
+						0
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+
+	<div id="contentWrapper">
+		<div class="circle activePiece"></div>
+		<div id="board-container">
+
+			<div class="column" id="column-0">
+				
+			</div>
+
+			<div class="column" id="column-1">
+
+			</div>
+
+			<div class="column" id="column-2">
+
+			</div>
+
+			<div class="column" id="column-3">
+
+			</div>
+
+			<div class="column" id="column-4">
+
+			</div>
+
+			<div class="column" id="column-5">
+
+			</div>
+
+			<div class="column" id="column-6">
+
+			</div>
+		</div>
+	</div>
+
+</body>
+<script >
+var boardStatus, players, activePlayer, activePiece;
+var columns, notify;
+var gameStatus = 'playing';
+var scores = [];
+var resetGame;
+var pNamesUI = [];
+
+//constants
+const maxPerCol = 6;
+const dom = 0, width = 1, height = 2, piecesIn = 3;
+const p0 = 0, p1 = 1;
+var flag = true;
+
+window.onload = function() {
+
+	//Get the columns data in JS object
+	columns = [];
+	for(let i = 0; i < 7; i++) {
+		let dom = document.getElementById('column-' + i)
+		columns.push({
+			DOM_Object: dom,
+			id: 		'column-' + i,
+			count: 		0,
+			ind: 		i
+		});
+		columns[i]['DOM_Object'].addEventListener('click', function() {
+			if(gameStatus === 'playing') addPiece(columns[i]);
+		});
+		columns[i]['DOM_Object'].addEventListener('mouseover', function() {
+			selectColumn(columns[i]);
+		});;
+	}
+
+	//Active piece is the one that is shown for selection of columns
+	activePiece = document.querySelector('.activePiece');
+	scores[p0] = document.getElementById('p0-score');
+	scores[p1] = document.getElementById('p1-score');
+	resetGame = document.getElementById('new-game')
+	pNamesUI[0] = document.getElementById('p0-name');
+	pNamesUI[1] = document.getElementById('p1-name');
+	notify = document.getElementById('notify');
+
+
+
+	//Change piece size based on column widths
+	window.addEventListener('resize', function() {
+		activePiece.style.width = columns[1]['DOM_Object'].offsetWidth + 'px';
+		activePiece.style.height = columns[1]['DOM_Object'].offsetWidth + 'px';
+		// console.log((columns[1]['DOM_Object'].offsetHeight / 6) + 'px');
+	});
+
+	//Add active piece styles and sizes
+	activePiece.classList.add('player-'+activePlayer);
+	activePiece.style.width = columns[1]['DOM_Object'].offsetWidth + 'px';
+	activePiece.style.height = columns[1]['DOM_Object'].offsetWidth + 'px';
+
+	//Two player objects in a new array
+	players = [];
+		for(let i = 0; i < 2; i++) {
+			players.push({
+				name: 'Player ' + (i+1),
+				score: 0,
+				pieces: 0
+			});
+	}
+
+	resetGame.addEventListener('click', function() {
+		playAgain();
+		resetBoardData();
+
+		if(gameStatus === 'won') {
+			header.textContent = 'Connect 4';
+			gameStatus = 'playing';
+			this.textContent = 'Reset';
+		}
+		
+	});
+
+	pNamesUI[0].addEventListener('change', function() {
+		updateName(pNamesUI[0].value, p0);
+	});
+
+	pNamesUI[1].addEventListener('change', function() {
+		updateName(pNamesUI[1].value, p1);
+	});
+	
+	
+
+	
+	resetBoardData();
+	playAgain();
+}
+
+function selectColumn(col) {
+	// console.log('Hovering over a column.. ');
+	activePiece.classList.remove('displayNone');
+	activePiece.style.margin = '0 0 0 ' + col['DOM_Object'].offsetLeft + 'px';
+}
+
+// ADDING A PIECE TO THE GIVEN COLUMN.
+function addPiece(col) {
+
+	var win = false;
+
+	if(col['count'] < 6) {
+		boardStatus[5 - col['count']][col['ind']] = activePlayer;
+		addPieceToUI(5 - col['count'], col['ind']);
+		col['count']++;
+		if(checkForWin()) {
+			// console.log('PLAYER '+ activePlayer + ' WINS');
+			gameStatus = 'won';
+			notify.textContent = players[activePlayer].name + ' WON!'
+			players[activePlayer].score++;
+			updateScoresOnUI();
+			resetGame.textContent = 'Play Again'
+		} else {
+			nextPlayer();
+		}
+	} 
+	else {
+		// console.log('Column FULL.')
+	}
+}
+
+
+function updateScoresOnUI() {
+	scores[p0].textContent = players[p0].score;
+	scores[p1].textContent = players[p1].score;
+	// console.log(scores);
+	// console.log(players);
+}
+
+function addPieceToUI(row, col) {
+
+	var piece = document.createElement('div');
+	piece.classList.add('placedPiece', 'player-' + activePlayer);
+	piece.id = row + '-' + col;
+	let width = columns[1]['DOM_Object'].offsetWidth;
+	piece.style.margin = (width * columns[col]['count'] + width) + '0 0 0';
+
+	columns[col]['DOM_Object'].appendChild(piece);
+
+}
+
+//Plays again with the same players, 
+//keeping the scores intact.
+function playAgain() {
+
+	//first player is the new active player
+	activePlayer = p0;
+	notify.textContent = '';
+
+
+	//reset the count of pieces in each column. 
+	//reset the UI inside each column
+	for(let i = 0; i < 7; i++) {
+		columns[i]['count'] = 0;
+		columns[i]['DOM_Object'].innerHTML = '';
+	}
+}
+
+function resetPlayers() {
+	for(let i = 0; i < 2; i++) {
+		players[i].score = 0;
+		players[i].pieces = 0;
+	}
+}
+
+//Change the name of players
+function updateName(n, p) {
+	players[p]['name'] = n;
+	console.log(n + ' '+p);
+}
+
+//Chooses the next player after each turn
+function nextPlayer() {
+
+	let next = (activePlayer === p0) ? p1 : p0;
+
+	activePiece.classList.remove('player-' + activePlayer);
+	activePlayer = next;
+	activePiece.classList.add('player-' + next);
+
+	activePlayer = next;
+}
+
+function resetBoardData() {
+	//Data for columns - 
+	// false = nothing in there
+	// 0 = red
+	// 1 = black
+	boardStatus = [];
+	for(let i = 0; i < 6; i++) {
+		boardStatus.push([false,false,false,false,false,false,false]);
+	}
+}
+
+function checkForWin() {
+	// console.log(boardStatus);
+
+	//horizontal check
+	for(let i = 0; i < (boardStatus.length); i++) {
+		for(let j = 0; j < boardStatus[i].length - 3; j++) {				
+			if(boardStatus[i][j] === activePlayer && boardStatus[i][j+1] === activePlayer && boardStatus[i][j+2] === activePlayer && boardStatus[i][j+3] === activePlayer) {
+				return true;
+			}
+		}
+	}
+	
+	//vertical check
+	for(let i = 0; i < boardStatus.length - 3; i++) {
+		for(let j = 0; j < boardStatus[i].length; j++) {
+			if(boardStatus[i][j] === activePlayer && boardStatus[i+1][j] === activePlayer && boardStatus[i+2][j] === activePlayer && boardStatus[i+3][j] === activePlayer) {
+				return true;
+			}
+
+		}
+	}
+
+	//diagonal check
+	for (let i = 0; i < boardStatus.length-3; i++) {
+		for (let j = 0; j < boardStatus[i].length-3; j++) {
+			if(boardStatus[i][j] === activePlayer && boardStatus[i+1][j+1] === activePlayer && boardStatus[i+2][j+2] === activePlayer && boardStatus[i+3][j+3] === activePlayer) {
+				return true;
+			}
+		}
+	}
+
+	//IF NOTHING WORKS, return false.
+	return false;
+}
+
+function inArray(needle,haystack) {
+	var count=haystack.length;
+	for(var i=0;i<count;i++) {
+		if(haystack[i]===needle){return true;}
+	}
+	return false;
+}
+</script>
+</html>
