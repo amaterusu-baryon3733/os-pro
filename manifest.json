@@ -1,0 +1,90 @@
+{
+  "name": "DARK OS — ABYSS VOID",
+  "short_name": "DARK OS",
+  "description": "نظام تشغيل Dark OS على الويب — بوابة ABYSS VOID الكاملة والألعاب والمحاكيات",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "window-controls-overlay",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": [
+    "utilities",
+    "social",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dark OS — سطح المكتب",
+      "short_name": "Dark OS",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "ABYSS VOID — المحادثات",
+      "short_name": "ABYSS VOID",
+      "url": "./abyss_void.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "صالة الألعاب",
+      "short_name": "الألعاب",
+      "url": "./html5_arcade.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "المحاكيات",
+      "short_name": "المحاكيات",
+      "url": "./emulator_hub.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

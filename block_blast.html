@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🧩 بلوك بلاست — Abyss Block Blast</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      background: radial-gradient(circle at top, #172554 0%, #090d1a 55%, #020308 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.45rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cell.filled {
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.25), 0 0 10px rgba(56,189,248,0.2);
+    }
+    .cell.preview-ok {
+      outline: 2px solid rgba(52, 211, 153, 0.9);
+      background: rgba(52, 211, 153, 0.25) !important;
+    }
+    .cell.preview-bad {
+      outline: 2px solid rgba(244, 63, 94, 0.85);
+      background: rgba(244, 63, 94, 0.2) !important;
+    }
+    .cell.clearing {
+      animation: popClear 0.28s ease forwards;
+    }
+    @keyframes popClear {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); filter: brightness(1.7); opacity: 0.9; }
+      100% { transform: scale(0.2); opacity: 0; }
+    }
+    .piece-card {
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .piece-card.selected {
+      transform: scale(1.06);
+      border-color: #34d399 !important;
+      box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+    }
+  </style>
+
+<!-- OLED Midnight Polish -->
+<style id="abyss-oled-polish">
+  :root { color-scheme: dark; }
+  html, body {
+    background-color: #030407 !important;
+    color: #e4e4e7 !important;
+  }
+  .glass, .surface {
+    background: rgba(8, 10, 14, 0.86) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  .d4-icon {
+    background: rgba(8, 9, 13, 0.72) !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+  }
+  .d4-icon:hover {
+    background: rgba(16, 18, 25, 0.92) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+  }
+  .d4-win {
+    background: rgba(6, 7, 10, 0.98) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  .d4-win-hdr {
+    background: rgba(11, 13, 18, 0.98) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  #d4-topbar, #d4-taskbar {
+    background: rgba(4, 5, 8, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  /* Sleek minimal scrollbars */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+</style>
+
+</head>
+<body class="p-3 flex flex-col items-center justify-center">
+  <div class="w-full max-w-md space-y-3">
+    <!-- Top bar -->
+    <header class="glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div>
+        <h1 class="text-base font-extrabold text-white">🧩 بلوك بلاست</h1>
+        <p class="text-[10px] text-cyan-200/80">تشتغل بدون نت • حفظ أعلى نتيجة تلقائيًا</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="sound-btn" onclick="toggleSound()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">🔊</button>
+        <button type="button" onclick="restartGame()" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-xs font-extrabold text-white">↻ جديد</button>
+        <a href="index.html" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">↩ التطبيق</a>
+      </div>
+    </header>
+
+    <!-- Score row -->
+    <section class="grid grid-cols-3 gap-2 text-center">
+      <div class="glass rounded-2xl p-2">
+        <div class="text-[10px] text-slate-400">النقاط</div>
+        <div id="score" class="text-lg font-extrabold text-emerald-300">0</div>
+      </div>
+      <div class="glass rounded-2xl p-2">
+        <div class="text-[10px] text-slate-400">أعلى نتيجة</div>
+        <div id="best-score" class="text-lg font-extrabold text-amber-300">0</div>
+      </div>
+      <div class="glass rounded-2xl p-2">
+        <div class="text-[10px] text-slate-400">كومبو</div>
+        <div id="combo" class="text-lg font-extrabold text-fuchsia-300">0×</div>
+      </div>
+    </section>
+
+    <!-- 8x8 Grid -->
+    <main class="glass rounded-3xl p-2.5 relative">
+      <div id="board" class="grid grid-cols-8 gap-1"></div>
+      <div id="gameover-overlay" class="hidden absolute inset-0 rounded-3xl bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center gap-3 p-4 text-center">
+        <div class="text-2xl font-extrabold text-rose-300">انتهت اللعبة!</div>
+        <div class="text-sm text-slate-200">نتيجتك: <span id="final-score" class="font-extrabold text-emerald-300">0</span></div>
+        <button type="button" onclick="restartGame()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-sm">▶ العب تاني</button>
+      </div>
+    </main>
+
+    <!-- 3 Pieces Tray -->
+    <section class="glass rounded-3xl p-3 space-y-2">
+      <div class="text-[10.5px] text-center text-slate-300 font-bold">اختر قطعة من هنا ثم اضغط على مكانها في الشبكة 👇</div>
+      <div id="tray" class="grid grid-cols-3 gap-2"></div>
+    </section>
+  </div>
+
+  <script>
+    const SIZE = 8;
+    const COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#fb7185', '#22d3ee'];
+    const SHAPES = [
+      [[1]],
+      [[1,1]], [[1],[1]],
+      [[1,1,1]], [[1],[1],[1]],
+      [[1,1,1,1]], [[1],[1],[1],[1]],
+      [[1,1,1,1,1]], [[1],[1],[1],[1],[1]],
+      [[1,1],[1,1]],
+      [[1,1,1],[1,1,1],[1,1,1]],
+      [[1,0],[1,1]], [[0,1],[1,1]], [[1,1],[1,0]], [[1,1],[0,1]],
+      [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]], [[1,0,0],[1,1,1]], [[0,0,1],[1,1,1]],
+      [[1,1,1],[0,1,0]], [[0,1,0],[1,1,1]],
+      [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]]
+    ];
+
+    let board = [];
+    let tray = [];
+    let selectedIdx = -1;
+    let score = 0;
+    let combo = 0;
+    let best = Number(localStorage.getItem('abyss_block_blast_best') || 0);
+    let soundOn = true;
+    let audioCtx = null;
+
+    function beep(freq = 420, dur = 0.08, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    window.toggleSound = function() {
+      soundOn = !soundOn;
+      document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+    };
+
+    function randomPiece() {
+      const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      return { shape, color, used: false };
+    }
+
+    function refillTray() {
+      tray = [randomPiece(), randomPiece(), randomPiece()];
+      selectedIdx = 0;
+      renderTray();
+    }
+
+    function initBoard() {
+      board = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+      const el = document.getElementById('board');
+      el.innerHTML = '';
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const d = document.createElement('div');
+          d.className = 'cell';
+          d.dataset.r = r;
+          d.dataset.c = c;
+          d.addEventListener('pointerenter', () => previewAt(r, c));
+          d.addEventListener('pointerdown', (e) => { e.preventDefault(); tryPlace(r, c); });
+          el.appendChild(d);
+        }
+      }
+      el.addEventListener('pointerleave', clearPreview);
+    }
+
+    function renderBoard() {
+      const cells = document.querySelectorAll('#board .cell');
+      cells.forEach(d => {
+        const r = Number(d.dataset.r), c = Number(d.dataset.c);
+        const col = board[r][c];
+        d.className = 'cell' + (col ? ' filled' : '');
+        d.style.background = col || '';
+      });
+    }
+
+    function renderTray() {
+      const t = document.getElementById('tray');
+      t.innerHTML = '';
+      tray.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = `piece-card rounded-2xl bg-black/45 border border-white/10 p-2 min-h-[76px] flex items-center justify-center ${idx === selectedIdx && !p.used ? 'selected' : ''} ${p.used ? 'opacity-20 pointer-events-none' : ''}`;
+        card.onclick = () => { selectedIdx = idx; beep(320, 0.05); renderTray(); };
+        if (!p.used) {
+          const rows = p.shape.length, cols = p.shape[0].length;
+          const g = document.createElement('div');
+          g.style.display = 'grid';
+          g.style.gridTemplateColumns = `repeat(${cols}, 14px)`;
+          g.style.gap = '2px';
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const sq = document.createElement('div');
+              sq.style.width = '14px'; sq.style.height = '14px'; sq.style.borderRadius = '3px';
+              sq.style.background = p.shape[r][c] ? p.color : 'transparent';
+              g.appendChild(sq);
+            }
+          }
+          card.appendChild(g);
+        }
+        t.appendChild(card);
+      });
+    }
+
+    function canPlace(shape, r0, c0) {
+      for (let r = 0; r < shape.length; r++) {
+        for (let c = 0; c < shape[0].length; c++) {
+          if (!shape[r][c]) continue;
+          const nr = r0 + r, nc = c0 + c;
+          if (nr < 0 || nc < 0 || nr >= SIZE || nc >= SIZE) return false;
+          if (board[nr][nc]) return false;
+        }
+      }
+      return true;
+    }
+
+    function clearPreview() {
+      document.querySelectorAll('#board .cell').forEach(d => d.classList.remove('preview-ok', 'preview-bad'));
+    }
+
+    function previewAt(r0, c0) {
+      clearPreview();
+      const p = tray[selectedIdx];
+      if (!p || p.used) return;
+      const ok = canPlace(p.shape, r0, c0);
+      for (let r = 0; r < p.shape.length; r++) {
+        for (let c = 0; c < p.shape[0].length; c++) {
+          if (!p.shape[r][c]) continue;
+          const nr = r0 + r, nc = c0 + c;
+          if (nr >= 0 && nc >= 0 && nr < SIZE && nc < SIZE) {
+            const el = document.querySelector(`#board .cell[data-r="${nr}"][data-c="${nc}"]`);
+            if (el) el.classList.add(ok ? 'preview-ok' : 'preview-bad');
+          }
+        }
+      }
+    }
+
+    function tryPlace(r0, c0) {
+      clearPreview();
+      const p = tray[selectedIdx];
+      if (!p || p.used) return;
+      if (!canPlace(p.shape, r0, c0)) { beep(160, 0.09, 'sawtooth'); return; }
+
+      let placedCells = 0;
+      for (let r = 0; r < p.shape.length; r++) {
+        for (let c = 0; c < p.shape[0].length; c++) {
+          if (!p.shape[r][c]) continue;
+          board[r0 + r][c0 + c] = p.color;
+          placedCells++;
+        }
+      }
+      p.used = true;
+      score += placedCells;
+      beep(460, 0.06, 'triangle');
+
+      // Check full rows & cols
+      const fullRows = [], fullCols = [];
+      for (let r = 0; r < SIZE; r++) if (board[r].every(Boolean)) fullRows.push(r);
+      for (let c = 0; c < SIZE; c++) {
+        let all = true;
+        for (let r = 0; r < SIZE; r++) if (!board[r][c]) { all = false; break; }
+        if (all) fullCols.push(c);
+      }
+
+      const clearedLines = fullRows.length + fullCols.length;
+      if (clearedLines > 0) {
+        combo += 1;
+        score += clearedLines * 10 * combo;
+        beep(640 + combo * 60, 0.14, 'sine');
+        fullRows.forEach(r => { for (let c = 0; c < SIZE; c++) board[r][c] = null; });
+        fullCols.forEach(c => { for (let r = 0; r < SIZE; r++) board[r][c] = null; });
+      } else {
+        combo = 0;
+      }
+
+      if (score > best) {
+        best = score;
+        localStorage.setItem('abyss_block_blast_best', String(best));
+      }
+      updateHud();
+      renderBoard();
+
+      if (tray.every(x => x.used)) refillTray();
+      else {
+        selectedIdx = tray.findIndex(x => !x.used);
+        renderTray();
+      }
+      checkGameOver();
+    }
+
+    function hasAnyMove() {
+      for (const p of tray) {
+        if (p.used) continue;
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (canPlace(p.shape, r, c)) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function checkGameOver() {
+      if (!hasAnyMove()) {
+        document.getElementById('final-score').textContent = String(score);
+        document.getElementById('gameover-overlay').classList.remove('hidden');
+        beep(180, 0.25, 'sawtooth');
+      }
+    }
+
+    function updateHud() {
+      document.getElementById('score').textContent = String(score);
+      document.getElementById('best-score').textContent = String(best);
+      document.getElementById('combo').textContent = combo + '×';
+    }
+
+    window.restartGame = function() {
+      score = 0; combo = 0;
+      document.getElementById('gameover-overlay').classList.add('hidden');
+      initBoard();
+      refillTray();
+      updateHud();
+    };
+
+    restartGame();
+  </script>
+</body>
+</html>

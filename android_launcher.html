@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>📱 لانشر التطبيقات + المحاكي السحابي — Abyss Launcher</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #312e81 0%, #0f172a 45%, #020617 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .app-tile {
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .app-tile:active { transform: scale(0.93); }
+    .app-tile:hover {
+      border-color: rgba(125, 211, 252, 0.55);
+      background: rgba(30, 41, 59, 0.85);
+    }
+  </style>
+
+<!-- OLED Midnight Polish -->
+<style id="abyss-oled-polish">
+  :root { color-scheme: dark; }
+  html, body {
+    background-color: #030407 !important;
+    color: #e4e4e7 !important;
+  }
+  .glass, .surface {
+    background: rgba(8, 10, 14, 0.86) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  .d4-icon {
+    background: rgba(8, 9, 13, 0.72) !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+  }
+  .d4-icon:hover {
+    background: rgba(16, 18, 25, 0.92) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+  }
+  .d4-win {
+    background: rgba(6, 7, 10, 0.98) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  .d4-win-hdr {
+    background: rgba(11, 13, 18, 0.98) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  #d4-topbar, #d4-taskbar {
+    background: rgba(4, 5, 8, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  /* Sleek minimal scrollbars */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+</style>
+
+</head>
+<body class="p-3 sm:p-5 pb-28">
+  <div class="max-w-3xl mx-auto space-y-4">
+
+    <!-- Status Bar & Clock Widget -->
+    <header class="glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div id="clock-time" class="text-3xl font-extrabold tracking-tight text-white tabular-nums">--:--</div>
+        <div id="clock-date" class="text-xs text-cyan-200/85 font-semibold">جارٍ التحميل...</div>
+      </div>
+      <div class="flex flex-col items-end gap-1.5">
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-extrabold text-emerald-200">⚡ بيئة معزولة (.html / .zip) + محاكي سحابي</span>
+        <div class="flex gap-1.5">
+          <a href="emulator_hub.html" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold">🎮 المحاكيات</a>
+          <a href="html5_arcade.html" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold">🕹 الصالة</a>
+          <a href="index.html" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold">↩ التطبيق</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mode Switch: Launcher vs Cloud Android -->
+    <nav class="grid grid-cols-3 gap-2 text-xs font-extrabold">
+      <button type="button" id="top-tab-launcher" onclick="switchTopTab('launcher')" class="p-2.5 rounded-2xl bg-gradient-to-l from-cyan-600 to-indigo-600 text-white border border-cyan-300/50 shadow-lg flex items-center justify-center gap-1.5">
+        <span>📱</span><span>اللانشر</span>
+      </button>
+      <button type="button" id="top-tab-browser" onclick="switchTopTab('browser')" class="p-2.5 rounded-2xl glass text-slate-200 hover:bg-slate-800/80 border border-white/10 flex items-center justify-center gap-1.5">
+        <span>🌐</span><span>المتصفح الداخلي</span>
+      </button>
+      <button type="button" id="top-tab-cloud" onclick="switchTopTab('cloud')" class="p-2.5 rounded-2xl glass text-slate-200 hover:bg-slate-800/80 border border-white/10 flex items-center justify-center gap-1.5">
+        <span>☁️</span><span>أندرويد سحابي</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: LAUNCHER & ISOLATED INSTALLER ==================== -->
+    <div id="panel-launcher" class="space-y-4">
+      <section class="flex gap-2">
+        <input id="app-search" type="search" oninput="renderApps()" placeholder="ابحث عن تطبيق أو لعبة مثبتة..." class="flex-1 glass rounded-2xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400/60" />
+        <button type="button" onclick="toggleAddModal(true)" class="px-4 py-3 rounded-2xl bg-gradient-to-l from-violet-600 to-fuchsia-600 hover:brightness-110 text-white font-extrabold text-xs shrink-0 shadow-lg">＋ تثبيت / إضافة</button>
+      </section>
+
+      <div class="flex gap-1.5 flex-wrap text-xs font-bold">
+        <button type="button" data-cat="all" onclick="setCat('all')" class="cat-chip px-3 py-1.5 rounded-xl bg-cyan-600 text-white">الكل</button>
+        <button type="button" data-cat="suite" onclick="setCat('suite')" class="cat-chip px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20">📱 تطبيقات البرنامج</button>
+        <button type="button" data-cat="isolated" onclick="setCat('isolated')" class="cat-chip px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20">📦 مثبتة معزولة</button>
+        <button type="button" data-cat="android" onclick="setCat('android')" class="cat-chip px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20">🤖 تطبيقات أندرويد</button>
+        <button type="button" data-cat="custom" onclick="setCat('custom')" class="cat-chip px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 hover:bg-white/20">⭐ اختصاراتي</button>
+      </div>
+
+      <section class="glass rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="grid-title" class="text-xs font-extrabold text-cyan-200">كل التطبيقات</h2>
+          <span id="app-count" class="text-[11px] text-slate-400 font-bold"></span>
+        </div>
+        <div id="apps-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+      </section>
+
+      <p class="text-[11px] text-slate-400 text-center leading-relaxed px-2">
+        تقدر تثبّت أي تطبيق أو لعبة ويب (<b>.html</b> أو <b>.zip</b>) <b>معزولة تمامًا جوه اللانشر</b> في <code>IndexedDB</code> وتشتغل على معالج جهازك بدون نت. أما ملفات <b>.apk</b> الأصلية فبتحتاج أندرويد سحابي (شوف التبويب اللي فوق ☁️) لأن المتصفح مش بيشغّلها محليًا حتى بعد تثبيت الـ PWA.
+      </p>
+    </div>
+
+    <!-- ==================== TAB 1.5: BUILT-IN BROWSER ==================== -->
+    <div id="panel-browser" class="space-y-3 hidden">
+      <section class="glass rounded-3xl p-3 space-y-2.5 border border-sky-400/30">
+        <div class="flex flex-wrap gap-1.5 items-center text-xs">
+          <button type="button" onclick="brNav('back')" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold" title="رجوع">→</button>
+          <button type="button" onclick="brNav('reload')" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold" title="تحديث">↻</button>
+          <input id="br-url" type="text" dir="ltr" placeholder="https://example.com أو ابحث..." onkeydown="if(event.key==='Enter')brGo()" class="flex-1 min-w-[160px] bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+          <button type="button" onclick="brGo()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold">فتح</button>
+          <button type="button" onclick="brPinToLauncher()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold" title="تثبيت جوه اللانشر مش على شاشة الموبايل">📌 تثبيت جوه اللانشر</button>
+          <button type="button" onclick="brOpenExternal()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold" title="فتح في كروم">↗</button>
+        </div>
+        <div id="br-status" class="text-[10.5px] text-amber-200/90 font-semibold"></div>
+        <iframe id="br-frame" src="about:blank" class="w-full h-[520px] rounded-2xl border border-white/15 bg-slate-950" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-modals"></iframe>
+        <p class="text-[10px] text-slate-400 text-center">
+          ملحوظة: بعض المواقع الكبيرة (زي Google وYouTube) بتمنع الفتح جوه <code>iframe</code> — لو الصفحة فضلت فاضية، اضغط <b>↗</b> لفتحها في كروم، أو اضغط <b>📌 تثبيت جوه اللانشر</b> لإضافتها لشاشة اللانشر الداخلية بدل شاشة الموبايل الرئيسية.
+        </p>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: CLOUD ANDROID EMULATOR ==================== -->
+    <div id="panel-cloud" class="space-y-4 hidden">
+      <section class="glass rounded-3xl p-4 space-y-3 border border-fuchsia-400/25">
+        <div>
+          <h2 class="text-sm font-extrabold text-fuchsia-300">☁️ شاشة أندرويد السحابي (Revyl / Redroid / ws-scrcpy / noVNC)</h2>
+          <p class="text-[11px] text-slate-300 mt-0.5">حط رابط جلسة <b>Revyl</b> (لحد 1,200 دقيقة مجانًا/شهر) أو رابط سيرفر <b>Redroid</b> الخاص بيك، وهيفتحلك جوه البرنامج.</p>
+        </div>
+
+        <!-- Revyl Quick Integration Card -->
+        <div class="p-3 rounded-2xl bg-gradient-to-l from-indigo-950/90 to-fuchsia-950/70 border border-indigo-400/35 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="space-y-0.5 min-w-[200px]">
+            <div class="font-extrabold text-white">⚡ Revyl — 1,200 دقيقة مجانًا/شهر</div>
+            <div class="text-[10.5px] text-cyan-200/85">افتح حساب بدون كارت، ارفع ملف APK أو افتح متصفح، وبعدين انسخ رابط المعاينة (Preview Link) وحطه تحت هنا.</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <a href="https://revyl.com/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold">↗ فتح Revyl</a>
+            <button type="button" onclick="openCloudExternal()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">فتح الرابط بالخارج</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 text-xs">
+          <input id="cloud-emu-url" type="url" dir="ltr" placeholder="https://... (رابط معاينة Revyl أو Redroid / ws-scrcpy / noVNC)" class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3 py-2.5 text-white" />
+          <button type="button" onclick="saveAndLaunchCloudEmu()" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-fuchsia-600 to-indigo-600 hover:brightness-110 text-white font-extrabold shrink-0">▶ تشغيل الأندرويد</button>
+        </div>
+
+        <div id="cloud-emu-saved" class="text-[11px] text-emerald-300 font-bold"></div>
+
+        <!-- Embedded Cloud Stream Frame -->
+        <div id="cloud-emu-stage" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-cyan-200">🖥 جلسة أندرويد السحابي النشطة</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="fullscreenCloudEmu()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 font-bold">⛶ ملء الشاشة</button>
+              <button type="button" onclick="stopCloudEmu()" class="px-2.5 py-1 rounded-lg bg-rose-600/70 hover:bg-rose-500 font-bold">✕ إغلاق</button>
+            </div>
+          </div>
+          <iframe id="cloud-emu-frame" class="w-full h-[540px] rounded-2xl border border-white/15 bg-black" allow="fullscreen; clipboard-read; clipboard-write; autoplay; microphone; camera"></iframe>
+        </div>
+      </section>
+
+      <!-- Honest Setup Guide for Real Isolated Cloud Android -->
+      <section class="glass rounded-3xl p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-cyan-300">🛠️ لو معندكش سيرفر أندرويد سحابي لسه</h3>
+          <button type="button" onclick="copyDockerCmd(this)" class="px-2.5 py-1 rounded-lg bg-cyan-600/80 hover:bg-cyan-500 text-white text-[10px] font-bold">📋 نسخ الأمر</button>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          على أي سيرفر Linux/VPS يدعم Docker، شغّل <b>Redroid</b> (أندرويد 11 معزول) ومعاه واجهة ويب <b>ws-scrcpy</b> عشان تفتحه في المتصفح وتثبت عليه APK براحتك:
+        </p>
+        <pre id="docker-cmd" dir="ltr" class="p-3 rounded-2xl bg-slate-950 border border-white/10 text-[10px] text-emerald-300 overflow-x-auto leading-relaxed">docker run -d --privileged -p 5555:5555 --name redroid redroid/redroid:11.0.0-latest
+# بعدها وصّل ws-scrcpy بـ localhost:5555 وحط رابطها هنا فوق</pre>
+        <p class="text-[10px] text-amber-200/90">
+          بديل سريع بدون سيرفر (لو هدفك عزل تطبيقات APK على الموبايل نفسه): ثبّت تطبيق <b>Shelter</b> أو <b>Virtual Android</b> على جهازك.
+        </p>
+      </section>
+    </div>
+
+  </div>
+
+  <!-- Fixed Bottom Dock -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md glass rounded-3xl p-2 flex items-center justify-around shadow-2xl border border-white/15">
+    <button type="button" onclick="openIframeOverlay('index.html', '💬 التطبيق الرئيسي')" class="flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl hover:bg-white/10 text-[10px] font-bold">
+      <span class="text-xl">💬</span><span>الرئيسية</span>
+    </button>
+    <button type="button" onclick="openIframeOverlay('emulator_hub.html', '🎮 مركز المحاكيات')" class="flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl hover:bg-white/10 text-[10px] font-bold">
+      <span class="text-xl">🎮</span><span>المحاكيات</span>
+    </button>
+    <button type="button" onclick="openIframeOverlay('html5_arcade.html', '🕹 صالة HTML5')" class="flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl hover:bg-white/10 text-[10px] font-bold">
+      <span class="text-xl">🕹</span><span>الألعاب</span>
+    </button>
+    <button type="button" onclick="openCameraApp()" class="flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-2xl hover:bg-white/10 text-[10px] font-bold">
+      <span class="text-xl">📷</span><span>الكاميرا</span>
+    </button>
+  </nav>
+
+  <!-- Add / Install Modal -->
+  <div id="add-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="glass rounded-3xl p-5 w-full max-w-md space-y-3 border border-cyan-400/30 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">📦 تثبيت تطبيق معزول أو إضافة اختصار</h3>
+        <button type="button" onclick="toggleAddModal(false)" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <div class="flex gap-2">
+          <input id="new-icon" type="text" maxlength="4" value="📦" class="w-16 text-center text-xl bg-slate-950 border border-white/15 rounded-xl py-2" title="أيقونة" />
+          <input id="new-name" type="text" placeholder="اسم التطبيق أو اللعبة" class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+        </div>
+
+        <!-- Isolated Package Installer (.html / .zip) -->
+        <div class="p-3 rounded-2xl bg-violet-950/50 border border-violet-400/30 space-y-2">
+          <div class="font-extrabold text-violet-200">1️⃣ تثبيت معزول جوه اللانشر (أوفلاين)</div>
+          <p class="text-[10px] text-slate-300">ارفع ملف <b>.html</b> واحد أو حزمة <b>.zip</b> كاملة (زي ألعاب GitHub اللي حملتها) وهنفكّها ونثبّتها جوه اللانشر.</p>
+          <label class="block text-center py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-extrabold cursor-pointer">
+            📂 اختر ملف .html أو .zip للتثبيت
+            <input type="file" accept=".html,.htm,.zip,text/html,application/zip" class="hidden" onchange="installIsolatedPackage(event)" />
+          </label>
+          <div id="install-status" class="text-[11px] text-amber-200 font-bold text-center"></div>
+        </div>
+
+        <!-- Shortcut / Android Intent -->
+        <div class="p-3 rounded-2xl bg-slate-900/70 border border-white/10 space-y-2">
+          <div class="font-extrabold text-cyan-200">2️⃣ أو اختصار لموقع / تطبيق أندرويد</div>
+          <input id="new-url" type="text" dir="ltr" placeholder="https://... أو tg://" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+          <input id="new-pkg" type="text" dir="ltr" placeholder="Package Name أندرويد اختياري (com.discord)" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+          <div id="add-err" class="text-[11px] text-rose-300 font-bold"></div>
+          <button type="button" onclick="addCustomApp()" class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold">حفظ الاختصار</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Isolated App Viewer Overlay -->
+  <div id="local-viewer" class="fixed inset-0 bg-black hidden flex-col z-50">
+    <div class="bg-slate-900 border-b border-white/10 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="local-viewer-badge" class="px-2 py-0.5 rounded-lg bg-violet-500/25 text-violet-200 text-[10px] font-bold shrink-0">iframe</span>
+        <span id="local-viewer-title" class="font-extrabold text-white truncate">تطبيق</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="local-viewer-intent" onclick="openViewerIntent()" class="hidden px-2.5 py-1 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold">🤖 فتح الأصلي</button>
+        <button type="button" id="local-viewer-ext" onclick="openViewerExternal()" class="hidden px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">↗ خارجي</button>
+        <button type="button" onclick="fullscreenViewer()" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">⛶</button>
+        <button type="button" onclick="closeLocalViewer()" class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">✕ رجوع</button>
+      </div>
+    </div>
+    <iframe id="local-viewer-frame" class="flex-1 w-full border-0 bg-black" allow="fullscreen; gamepad; autoplay; camera; microphone; clipboard-read; clipboard-write" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-modals allow-popups"></iframe>
+  </div>
+
+  <!-- Built-in Camera App Overlay -->
+  <div id="camera-overlay" class="fixed inset-0 bg-black hidden flex-col z-50">
+    <div class="bg-slate-900/95 border-b border-white/10 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-lg bg-cyan-500/25 text-cyan-200 text-[10px] font-bold">كاميرا</span>
+        <span class="font-extrabold text-white">📷 مشغل الكاميرا</span>
+      </div>
+      <button type="button" onclick="closeCameraApp()" class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">✕ إغلاق</button>
+    </div>
+    <div class="flex-1 relative flex items-center justify-center bg-black overflow-hidden">
+      <video id="cam-video" autoplay playsinline muted class="max-w-full max-h-full object-contain"></video>
+      <div id="cam-err" class="hidden text-center text-xs text-rose-300 font-bold p-4 max-w-sm"></div>
+      <canvas id="cam-canvas" class="hidden"></canvas>
+      <img id="cam-last" class="hidden absolute bottom-20 right-4 w-16 h-16 object-cover rounded-xl border-2 border-white/70 shadow-xl" alt="آخر لقطة" />
+    </div>
+    <div class="bg-slate-950/95 border-t border-white/10 p-3 flex items-center justify-center gap-4 text-xs font-extrabold">
+      <button type="button" onclick="toggleCamMirror()" class="px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white">⇄ عكس</button>
+      <button type="button" onclick="captureCamPhoto()" class="w-14 h-14 rounded-full bg-white text-slate-950 hover:scale-95 transition flex items-center justify-center text-2xl shadow-lg" title="التقاط وحفظ">📸</button>
+      <button type="button" onclick="switchCamFacing()" class="px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/20 text-white">🔄 تبديل</button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== CLOCK & TABS ====================
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock-time').textContent = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: false });
+      document.getElementById('clock-date').textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    window.switchTopTab = function(tab) {
+      ['launcher', 'browser', 'cloud'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      const styles = {
+        launcher: 'bg-gradient-to-l from-cyan-600 to-indigo-600 text-white border-cyan-300/50 shadow-lg',
+        browser: 'bg-gradient-to-l from-sky-600 to-blue-600 text-white border-sky-300/50 shadow-lg',
+        cloud: 'bg-gradient-to-l from-fuchsia-600 to-indigo-600 text-white border-fuchsia-300/50 shadow-lg'
+      };
+      ['launcher', 'browser', 'cloud'].forEach(t => {
+        document.getElementById('top-tab-' + t).className =
+          'p-2.5 rounded-2xl border flex items-center justify-center gap-1.5 ' +
+          (t === tab ? styles[t] : 'glass text-slate-200 hover:bg-slate-800/80 border-white/10');
+      });
+    };
+
+    // ==================== BUILT-IN BROWSER (PIN TO LAUNCHER, NOT PHONE HOME) ====================
+    let _brHistory = [];
+    window.brGo = function(overrideUrl) {
+      let raw = (overrideUrl || document.getElementById('br-url').value || '').trim();
+      if (!raw) return;
+      if (!/^https?:\/\//i.test(raw)) {
+        raw = raw.includes('.') && !raw.includes(' ')
+          ? 'https://' + raw
+          : 'https://duckduckgo.com/?q=' + encodeURIComponent(raw);
+      }
+      document.getElementById('br-url').value = raw;
+      _brHistory.push(raw);
+      document.getElementById('br-frame').src = raw;
+      document.getElementById('br-status').textContent = 'جاري فتح: ' + raw;
+    };
+    window.brNav = function(act) {
+      const f = document.getElementById('br-frame');
+      if (act === 'reload') { if (f.src && f.src !== 'about:blank') f.src = f.src; }
+      if (act === 'back' && _brHistory.length > 1) {
+        _brHistory.pop();
+        const prev = _brHistory[_brHistory.length - 1];
+        document.getElementById('br-url').value = prev;
+        f.src = prev;
+      }
+    };
+    window.brOpenExternal = function() {
+      const u = (document.getElementById('br-url').value || '').trim();
+      if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener');
+    };
+    window.brPinToLauncher = function() {
+      let u = (document.getElementById('br-url').value || '').trim();
+      const st = document.getElementById('br-status');
+      if (!u) { st.textContent = '⚠ اكتب رابط الموقع الأول عشان نثبّته جوه اللانشر.'; return; }
+      if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+      let host = u;
+      try { host = new URL(u).hostname.replace(/^www\./, ''); } catch {}
+      const list = getCustomApps();
+      list.unshift({
+        id: 'pin_' + Date.now(),
+        name: host,
+        icon: '🌐',
+        url: u,
+        openInInternalBrowser: true,
+        cat: 'isolated',
+        color: 'from-sky-600/40 to-indigo-700/40'
+      });
+      saveCustomApps(list);
+      st.textContent = '✓ اتثبّت "' + host + '" جوه شاشة اللانشر الداخلية (مش شاشة الموبايل).';
+      renderApps();
+    };
+
+    // ==================== CLOUD ANDROID EMULATOR ====================
+    const CLOUD_KEY = 'abyss_cloud_android_url';
+    const savedCloudUrl = localStorage.getItem(CLOUD_KEY) || '';
+    if (savedCloudUrl) {
+      document.getElementById('cloud-emu-url').value = savedCloudUrl;
+      document.getElementById('cloud-emu-saved').textContent = '✓ محفوظ رابط السيرفر الأخير — اضغط تشغيل.';
+    }
+    window.saveAndLaunchCloudEmu = function() {
+      const url = (document.getElementById('cloud-emu-url').value || '').trim();
+      if (!/^https?:\/\//i.test(url)) {
+        document.getElementById('cloud-emu-saved').textContent = '⚠ اكتب رابط صحيح يبدأ بـ http:// أو https://';
+        return;
+      }
+      localStorage.setItem(CLOUD_KEY, url);
+      document.getElementById('cloud-emu-saved').textContent = '✓ تم الاتصال بالرابط وحفظه.';
+      document.getElementById('cloud-emu-frame').src = url;
+      document.getElementById('cloud-emu-stage').classList.remove('hidden');
+    };
+    window.openCloudExternal = function() {
+      const u = (document.getElementById('cloud-emu-url').value || localStorage.getItem(CLOUD_KEY) || '').trim();
+      if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener');
+      else alert('حط رابط جلسة Revyl أو السيرفر السحابي في الخانة الأول.');
+    };
+    window.stopCloudEmu = function() {
+      document.getElementById('cloud-emu-frame').src = 'about:blank';
+      document.getElementById('cloud-emu-stage').classList.add('hidden');
+    };
+    window.fullscreenCloudEmu = function() {
+      const el = document.getElementById('cloud-emu-frame');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen();
+    };
+    window.copyDockerCmd = function(btn) {
+      navigator.clipboard?.writeText(document.getElementById('docker-cmd').textContent);
+      const old = btn.textContent;
+      btn.textContent = '✓ اتنسخ';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    };
+
+    // ==================== BUILT-IN APPS ====================
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    const SUITE_APPS = [
+      { id: 's_index', name: 'التطبيق الرئيسي', icon: '💬', url: 'index.html', cat: 'suite', color: 'from-indigo-600/40 to-violet-600/40' },
+      { id: 's_emu', name: 'مركز المحاكيات', icon: '🎮', url: 'emulator_hub.html', cat: 'suite', color: 'from-emerald-600/40 to-cyan-600/40' },
+      { id: 's_arcade', name: 'صالة HTML5', icon: '🕹', url: 'html5_arcade.html', cat: 'suite', color: 'from-rose-600/40 to-orange-600/40' },
+      { id: 's_bb', name: 'بلوك بلاست', icon: '🧩', url: 'block_blast.html', cat: 'suite', color: 'from-fuchsia-600/40 to-purple-600/40' },
+      { id: 's_cam', name: 'مشغل الكاميرا', icon: '📷', isCamera: true, cat: 'suite', color: 'from-cyan-600/40 to-sky-700/40' },
+    ];
+    const ANDROID_APPS = [
+      { id: 'a_yt', name: 'YouTube', icon: '▶️', pkg: 'com.google.android.youtube', url: 'https://m.youtube.com', cat: 'android', color: 'from-red-600/40 to-rose-700/40' },
+      { id: 'a_wa', name: 'WhatsApp', icon: '💚', pkg: 'com.whatsapp', url: 'https://web.whatsapp.com', cat: 'android', color: 'from-emerald-600/40 to-green-700/40' },
+      { id: 'a_tg', name: 'Telegram', icon: '✈️', pkg: 'org.telegram.messenger', url: 'https://web.telegram.org', cat: 'android', color: 'from-sky-500/40 to-blue-700/40' },
+      { id: 'a_dc', name: 'Discord', icon: '🎧', pkg: 'com.discord', url: 'https://discord.com/app', cat: 'android', color: 'from-indigo-500/40 to-violet-700/40' },
+      { id: 'a_ch', name: 'Chrome', icon: '🌐', pkg: 'com.android.chrome', url: 'https://www.google.com', cat: 'android', color: 'from-blue-500/40 to-cyan-600/40' },
+      { id: 'a_ps', name: 'Play Store', icon: '🛍️', pkg: 'com.android.vending', url: 'https://play.google.com/store', cat: 'android', color: 'from-teal-500/40 to-emerald-600/40' },
+      { id: 'a_maps', name: 'Maps', icon: '🗺️', pkg: 'com.google.android.apps.maps', url: 'https://maps.google.com', cat: 'android', color: 'from-green-500/40 to-amber-600/40' },
+      { id: 'a_set', name: 'الإعدادات', icon: '⚙️', pkg: 'com.android.settings', url: '', intentAction: 'android.settings.SETTINGS', cat: 'android', color: 'from-slate-600/50 to-slate-800/50' },
+    ];
+
+    // ==================== ISOLATED STORAGE (INDEXEDDB) ====================
+    const STORE_KEY = 'abyss_launcher_custom_v1';
+    const PKG_DB = 'abyss_launcher_html_v1';
+    function getCustomApps() { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch { return []; } }
+    function saveCustomApps(list) { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+
+    function openPkgDb() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open(PKG_DB, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('apps')) req.result.createObjectStore('apps', { keyPath: 'id' }); };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function putPkgData(record) {
+      const db = await openPkgDb();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('apps', 'readwrite');
+        tx.objectStore('apps').put(record);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function getPkgData(id) {
+      const db = await openPkgDb();
+      return new Promise(res => {
+        const tx = db.transaction('apps', 'readonly');
+        const r = tx.objectStore('apps').get(id);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      });
+    }
+    async function delPkgData(id) {
+      const db = await openPkgDb();
+      return new Promise(res => {
+        const tx = db.transaction('apps', 'readwrite');
+        tx.objectStore('apps').delete(id);
+        tx.oncomplete = () => res();
+      });
+    }
+
+    // ==================== INSTALL .HTML OR .ZIP ISOLATED ====================
+    function guessMime(name) {
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      const map = {
+        html:'text/html', htm:'text/html', js:'application/javascript', mjs:'application/javascript',
+        css:'text/css', json:'application/json', svg:'image/svg+xml', png:'image/png',
+        jpg:'image/jpeg', jpeg:'image/jpeg', gif:'image/gif', webp:'image/webp',
+        mp3:'audio/mpeg', wav:'audio/wav', ogg:'audio/ogg', wasm:'application/wasm',
+        ttf:'font/ttf', woff:'font/woff', woff2:'font/woff2'
+      };
+      return map[ext] || 'application/octet-stream';
+    }
+
+    window.installIsolatedPackage = async function(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      const st = document.getElementById('install-status');
+      const isZip = /\.zip$/i.test(f.name);
+      const id = 'iso_' + Date.now();
+      const defaultName = f.name.replace(/\.(html?|zip)$/i, '');
+      const name = (document.getElementById('new-name').value || '').trim() || defaultName;
+      const icon = (document.getElementById('new-icon').value || (isZip ? '📦' : '🧩')).trim();
+
+      try {
+        if (!isZip) {
+          st.textContent = 'جاري التثبيت...';
+          const html = await f.text();
+          await putPkgData({ id, kind: 'html', html });
+        } else {
+          if (typeof JSZip === 'undefined') {
+            st.textContent = '⚠ محتاج إنترنت أول مرة لتحميل أداة فك الضغط (JSZip).';
+            return;
+          }
+          st.textContent = 'جاري فك ضغط الحزمة وتثبيتها...';
+          const zip = await JSZip.loadAsync(f);
+          const entries = Object.keys(zip.files).filter(k => !zip.files[k].dir && !k.startsWith('__MACOSX/'));
+          const htmlFile = entries.find(k => /(^|\/)index\.html?$/i.test(k)) || entries.find(k => /\.html?$/i.test(k));
+          if (!htmlFile) {
+            st.textContent = '⚠ مفيش ملف index.html جوه الـ ZIP ده.';
+            return;
+          }
+          const filesMap = {};
+          for (const k of entries) {
+            const blob = await zip.files[k].async('arraybuffer');
+            filesMap[k] = { mime: guessMime(k), buf: blob };
+          }
+          await putPkgData({ id, kind: 'zip', entry: htmlFile, files: filesMap });
+        }
+        const list = getCustomApps();
+        list.unshift({ id, name, icon, isLocalHtml: true, pkgKind: isZip ? 'zip' : 'html', cat: 'isolated', color: 'from-violet-600/40 to-fuchsia-700/40' });
+        saveCustomApps(list);
+        document.getElementById('new-name').value = '';
+        st.textContent = '';
+        toggleAddModal(false);
+        setCat('isolated');
+      } catch (e) {
+        st.textContent = '⚠ فشل التثبيت: ' + (e.message || e);
+      }
+    };
+
+    // ==================== LAUNCH ISOLATED PACKAGES ====================
+    let _activeBlobUrls = [];
+    function cleanupActiveBlobs() {
+      _activeBlobUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch {} });
+      _activeBlobUrls = [];
+    }
+
+    function resolveZipPath(baseFile, ref) {
+      if (/^(https?:|data:|blob:|#|\/\/)/i.test(ref)) return null;
+      const clean = ref.split('?')[0].split('#')[0];
+      const baseParts = baseFile.split('/').slice(0, -1);
+      for (const p of clean.split('/')) {
+        if (!p || p === '.') continue;
+        if (p === '..') baseParts.pop();
+        else baseParts.push(p);
+      }
+      return baseParts.join('/');
+    }
+
+    async function buildZipEntryUrl(rec) {
+      cleanupActiveBlobs();
+      const urlMap = {};
+      for (const [k, v] of Object.entries(rec.files || {})) {
+        const bUrl = URL.createObjectURL(new Blob([v.buf], { type: v.mime }));
+        _activeBlobUrls.push(bUrl);
+        urlMap[k] = bUrl;
+      }
+      const entryObj = rec.files[rec.entry];
+      let html = new TextDecoder('utf-8').decode(entryObj.buf);
+      html = html.replace(/(src|href)=["']([^"']+)["']/gi, (m, attr, val) => {
+        const target = resolveZipPath(rec.entry, val);
+        if (target && urlMap[target]) return `${attr}="${urlMap[target]}"`;
+        return m;
+      });
+      const finalUrl = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+      _activeBlobUrls.push(finalUrl);
+      return finalUrl;
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    let _viewerExtUrl = '';
+    let _viewerPkg = '';
+    let _viewerIntentAction = '';
+
+    window.openIframeOverlay = function(url, title, opts = {}) {
+      _viewerExtUrl = opts.extUrl || ( /^https?:\/\//i.test(url) ? url : '' );
+      _viewerPkg = opts.pkg || '';
+      _viewerIntentAction = opts.intentAction || '';
+      document.getElementById('local-viewer-title').textContent = title || 'تطبيق';
+      document.getElementById('local-viewer-badge').textContent = opts.badge || 'iframe';
+      document.getElementById('local-viewer-ext').classList.toggle('hidden', !_viewerExtUrl);
+      document.getElementById('local-viewer-intent').classList.toggle('hidden', !(isAndroid && (_viewerPkg || _viewerIntentAction)));
+      document.getElementById('local-viewer-frame').src = url;
+      const ov = document.getElementById('local-viewer');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    };
+    window.openViewerExternal = function() {
+      if (_viewerExtUrl) window.open(_viewerExtUrl, '_blank', 'noopener');
+    };
+    window.openViewerIntent = function() {
+      if (_viewerIntentAction) location.href = `intent:#Intent;action=${_viewerIntentAction};end`;
+      else if (_viewerPkg) {
+        const fb = _viewerExtUrl ? `;S.browser_fallback_url=${encodeURIComponent(_viewerExtUrl)}` : '';
+        location.href = `intent://#Intent;package=${_viewerPkg}${fb};end`;
+      }
+    };
+    window.fullscreenViewer = function() {
+      const el = document.getElementById('local-viewer-frame');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen();
+    };
+
+    window.launchApp = async function(id) {
+      const all = [...SUITE_APPS, ...ANDROID_APPS, ...getCustomApps()];
+      const app = all.find(a => a.id === id);
+      if (!app) return;
+
+      if (app.isCamera) { openCameraApp(); return; }
+
+      if (app.isLocalHtml) {
+        const rec = await getPkgData(app.id);
+        if (!rec) return alert('تعذر قراءة ملفات التطبيق المثبت.');
+        let launchUrl = '';
+        if (rec.kind === 'zip' || rec.files) launchUrl = await buildZipEntryUrl(rec);
+        else {
+          cleanupActiveBlobs();
+          launchUrl = URL.createObjectURL(new Blob([rec.html || rec], { type: 'text/html' }));
+          _activeBlobUrls.push(launchUrl);
+        }
+        openIframeOverlay(launchUrl, (app.icon || '📦') + ' ' + app.name, { badge: 'معزول' });
+        return;
+      }
+      // Open ALL suite apps & web apps inside iframe!
+      if (app.cat === 'suite' && app.url) {
+        openIframeOverlay(app.url, (app.icon || '📱') + ' ' + app.name, { badge: 'داخلي', extUrl: app.url });
+        return;
+      }
+      if (app.url && /^https?:\/\//i.test(app.url)) {
+        openIframeOverlay(app.url, (app.icon || '🌐') + ' ' + app.name, {
+          badge: 'iframe',
+          extUrl: app.url,
+          pkg: app.pkg || '',
+          intentAction: app.intentAction || ''
+        });
+        return;
+      }
+      if (isAndroid && app.intentAction) { location.href = `intent:#Intent;action=${app.intentAction};end`; return; }
+      if (isAndroid && app.pkg) { location.href = `intent://#Intent;package=${app.pkg};end`; return; }
+      if (app.url) location.href = app.url;
+      else alert('الاختصار ده لفتح التطبيق من نظام أندرويد مباشرة عبر كروم.');
+    };
+
+    // ==================== BUILT-IN CAMERA APP ====================
+    let _camStream = null;
+    let _camFacing = 'environment';
+    let _camMirror = false;
+
+    async function startCamStream() {
+      stopCamStream();
+      const video = document.getElementById('cam-video');
+      const err = document.getElementById('cam-err');
+      err.classList.add('hidden');
+      video.classList.remove('hidden');
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('المتصفح مش بيدعم تشغيل الكاميرا هنا (تأكد من فتح الصفحة عبر HTTPS).');
+        }
+        _camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: _camFacing },
+          audio: false
+        });
+        video.srcObject = _camStream;
+        video.style.transform = _camMirror ? 'scaleX(-1)' : 'none';
+      } catch (e) {
+        video.classList.add('hidden');
+        err.textContent = '⚠ تعذر تشغيل الكاميرا: ' + (e.message || 'تأكد من السماح بصلاحية الكاميرا.');
+        err.classList.remove('hidden');
+      }
+    }
+    function stopCamStream() {
+      if (_camStream) {
+        _camStream.getTracks().forEach(t => t.stop());
+        _camStream = null;
+      }
+    }
+    window.openCameraApp = function() {
+      const ov = document.getElementById('camera-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      startCamStream();
+    };
+    window.closeCameraApp = function() {
+      stopCamStream();
+      const ov = document.getElementById('camera-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    };
+    window.switchCamFacing = function() {
+      _camFacing = _camFacing === 'environment' ? 'user' : 'environment';
+      _camMirror = _camFacing === 'user';
+      startCamStream();
+    };
+    window.toggleCamMirror = function() {
+      _camMirror = !_camMirror;
+      document.getElementById('cam-video').style.transform = _camMirror ? 'scaleX(-1)' : 'none';
+    };
+    window.captureCamPhoto = function() {
+      const video = document.getElementById('cam-video');
+      if (!video.videoWidth) return;
+      const cv = document.getElementById('cam-canvas');
+      cv.width = video.videoWidth;
+      cv.height = video.videoHeight;
+      const ctx = cv.getContext('2d');
+      if (_camMirror) { ctx.translate(cv.width, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(video, 0, 0, cv.width, cv.height);
+      const dataUrl = cv.toDataURL('image/png');
+      const last = document.getElementById('cam-last');
+      last.src = dataUrl;
+      last.classList.remove('hidden');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'abyss_photo_' + Date.now() + '.png';
+      a.click();
+    };
+
+    window.closeLocalViewer = function() {
+      const ov = document.getElementById('local-viewer');
+      document.getElementById('local-viewer-frame').src = 'about:blank';
+      cleanupActiveBlobs();
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    };
+
+    window.removeCustomApp = async function(ev, id) {
+      ev.stopPropagation();
+      await delPkgData(id);
+      saveCustomApps(getCustomApps().filter(a => a.id !== id));
+      renderApps();
+    };
+
+    // ==================== FILTER & RENDER ====================
+    let _cat = 'all';
+    window.setCat = function(c) {
+      _cat = c;
+      document.querySelectorAll('.cat-chip').forEach(b => {
+        const active = b.dataset.cat === c;
+        b.className = 'cat-chip px-3 py-1.5 rounded-xl ' + (active ? 'bg-cyan-600 text-white' : 'bg-white/10 text-slate-200 hover:bg-white/20');
+      });
+      const titles = { all: 'كل التطبيقات', suite: 'تطبيقات البرنامج', isolated: 'تطبيقات مثبتة معزولة (.html / .zip)', android: 'تطبيقات أندرويد (عبر كروم)', custom: 'اختصاراتي المضافة' };
+      document.getElementById('grid-title').textContent = titles[c] || 'التطبيقات';
+      renderApps();
+    };
+
+    window.renderApps = function() {
+      const q = (document.getElementById('app-search').value || '').trim().toLowerCase();
+      let list = [...SUITE_APPS, ...ANDROID_APPS, ...getCustomApps()];
+      if (_cat !== 'all') list = list.filter(a => a.cat === _cat || (_cat === 'isolated' && a.isLocalHtml));
+      if (q) list = list.filter(a => (a.name || '').toLowerCase().includes(q) || (a.pkg || '').toLowerCase().includes(q));
+      document.getElementById('app-count').textContent = `${list.length} عنصر`;
+
+      const box = document.getElementById('apps-grid');
+      if (!list.length) {
+        box.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-8">مفيش تطبيقات هنا لسه — اضغط "＋ تثبيت / إضافة".</div>';
+        return;
+      }
+      box.innerHTML = list.map(a => `
+        <div onclick="launchApp('${esc(a.id)}')" class="app-tile relative cursor-pointer rounded-3xl p-3 bg-gradient-to-br ${a.color || 'from-slate-700/40 to-slate-800/40'} border border-white/10 flex flex-col items-center justify-center gap-2 text-center select-none min-h-[104px]">
+          ${(a.cat === 'custom' || a.cat === 'isolated') ? `<button type="button" onclick="removeCustomApp(event, '${esc(a.id)}')" class="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-rose-600/80 hover:bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center" title="إلغاء التثبيت">✕</button>` : ''}
+          ${a.isLocalHtml ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-violet-600/80 text-[8px] font-extrabold text-white">${a.pkgKind === 'zip' ? 'ZIP' : 'HTML'}</span>` : ''}
+          <span class="text-3xl leading-none">${esc(a.icon || '📱')}</span>
+          <span class="text-[11px] font-extrabold text-white leading-tight line-clamp-2">${esc(a.name)}</span>
+        </div>
+      `).join('');
+    };
+
+    // ==================== ADD MODAL ====================
+    window.toggleAddModal = function(show) {
+      const m = document.getElementById('add-modal');
+      m.classList.toggle('hidden', !show);
+      m.classList.toggle('flex', show);
+      document.getElementById('add-err').textContent = '';
+      document.getElementById('install-status').textContent = '';
+    };
+
+    window.addCustomApp = function() {
+      const icon = (document.getElementById('new-icon').value || '📱').trim();
+      const name = (document.getElementById('new-name').value || '').trim();
+      const url = (document.getElementById('new-url').value || '').trim();
+      const pkg = (document.getElementById('new-pkg').value || '').trim();
+      const err = document.getElementById('add-err');
+      if (!name) { err.textContent = '⚠ اكتب اسم التطبيق.'; return; }
+      if (!url && !pkg) { err.textContent = '⚠ اكتب رابط أو اسم حزمة أندرويد.'; return; }
+      const list = getCustomApps();
+      list.unshift({ id: 'c_' + Date.now(), name, icon, url, pkg, cat: 'custom', color: 'from-cyan-600/35 to-indigo-700/35' });
+      saveCustomApps(list);
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-url').value = '';
+      document.getElementById('new-pkg').value = '';
+      toggleAddModal(false);
+      renderApps();
+    };
+
+    renderApps();
+  </script>
+</body>
+</html>

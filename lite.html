@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>abyss-void from voix kuruzen — تواصل فوري آمن</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        abyss: {
+                            950: '#040a14',
+                            900: '#071121',
+                            850: '#0a192f',
+                            800: '#0f2342',
+                            700: '#16325c'
+                        },
+                        ice: {
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #040a14;
+            color: #e2e8f0;
+            margin: 0;
+            overflow: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.25); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg-anim { animation: fadeUp 0.2s ease-out; }
+        #messages-container { scroll-behavior: smooth; }
+        .msg-bubble-shadow { box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45); }
+
+        .theme-abyss { background: linear-gradient(160deg, #040a14 0%, #07162c 50%, #040a14 100%) !important; }
+        .bubble-ice { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+    </style>
+</head>
+<body class="h-[100dvh] w-full flex flex-col theme-abyss select-none">
+
+    <!-- ==================== AUTH GATE ==================== -->
+    <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-abyss-950/95 backdrop-blur-xl">
+        <div class="w-full max-w-md rounded-3xl bg-abyss-900/95 border border-ice-400/20 shadow-2xl p-6">
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-ice-500 to-blue-700 flex items-center justify-center mx-auto mb-3 shadow-lg shadow-ice-500/25">
+                    <i data-lucide="shield-check" class="w-7 h-7 text-white"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-white">مرحباً بك في abyss-void from voix kuruzen</h2>
+                <p class="text-[11px] text-ice-300 font-bold mt-0.5">تطوير: Voix Kuruzen</p>
+                <p class="text-xs text-slate-400 mt-1">تواصل فوري آمن مع أصدقائك عبر الغرف</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-abyss-950 border border-ice-400/15 mb-4">
+                <button type="button" id="gate-mode-existing" onclick="setGateMode('existing')" class="py-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent transition-all">تسجيل دخول</button>
+                <button type="button" id="gate-mode-new" onclick="setGateMode('new')" class="py-2.5 rounded-lg text-xs font-bold bg-ice-500/20 border border-ice-400/40 text-ice-200 transition-all">إنشاء جديد</button>
+            </div>
+
+            <form id="auth-gate-form" onsubmit="handleAuthGateSubmit(event)" class="space-y-3.5">
+                <div id="gate-name-group">
+                    <label class="block text-xs font-bold text-slate-300 mb-1">الاسم المعروض</label>
+                    <input type="text" id="gate-name-input" maxlength="25" placeholder="مثال: أحمد" class="w-full bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-ice-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">رقم الـ Key</label>
+                    <input type="password" id="gate-key-input" maxlength="25" placeholder="أدخل رقم الـ Key الخاص بك" class="w-full bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-ice-400 font-mono tracking-wider">
+                </div>
+                <div id="gate-pass-group">
+                    <label class="block text-xs font-bold text-slate-300 mb-1">كلمة السر</label>
+                    <input type="password" id="gate-pass-input" maxlength="30" placeholder="4 أحرف أو أرقام على الأقل" class="w-full bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-ice-400 font-mono">
+                </div>
+                <div id="gate-error" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-xl px-3 py-2 text-center"></div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-ice-500 to-blue-600 hover:from-ice-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-ice-500/25 transition-all">متابعة</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ROOM SELECT GATE ==================== -->
+    <div id="room-select-gate" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-abyss-950/95 backdrop-blur-xl">
+        <div class="w-full max-w-md rounded-3xl bg-abyss-900/95 border border-ice-400/20 shadow-2xl p-6 space-y-4">
+            <div class="text-center">
+                <h2 class="text-xl font-extrabold text-white">اختر نوع الغرفة</h2>
+            </div>
+            <div class="grid grid-cols-1 gap-3">
+                <button onclick="enterPublicGeneralRoom()" class="p-4 rounded-2xl bg-ice-500/15 hover:bg-ice-500/25 border border-ice-400/30 text-right flex items-center justify-between transition-all">
+                    <div>
+                        <div class="text-sm font-extrabold text-white">غرفة عامة</div>
+                        <div class="text-[11px] text-ice-200 mt-0.5">دخول مباشر للجميع بدون رقم سري</div>
+                    </div>
+                    <i data-lucide="globe" class="w-6 h-6 text-ice-300"></i>
+                </button>
+                <button onclick="document.getElementById('private-room-form').classList.toggle('hidden')" class="p-4 rounded-2xl bg-abyss-800 hover:bg-abyss-700 border border-white/10 text-right flex items-center justify-between transition-all">
+                    <div>
+                        <div class="text-sm font-extrabold text-white">غرفة خاصة</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">محمية بكود خاص</div>
+                    </div>
+                    <i data-lucide="lock" class="w-6 h-6 text-amber-300"></i>
+                </button>
+            </div>
+            <form id="private-room-form" onsubmit="enterPrivateRoom(event)" class="hidden pt-3 border-t border-white/10 space-y-3">
+                <input type="text" id="priv-room-code" required placeholder="كود الغرفة (مثال: 101)" class="w-full bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white font-mono">
+                <input type="text" id="priv-room-name" maxlength="25" placeholder="اسم الغرفة (اختياري)" class="w-full bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-abyss-950 font-extrabold text-sm">دخول الغرفة الخاصة</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="main-app" class="flex-1 flex w-full h-full overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 sm:w-80 bg-abyss-900/95 backdrop-blur-xl border-l border-ice-400/15 flex flex-col transform translate-x-full md:translate-x-0 md:static transition-transform duration-300">
+            <div class="p-4 border-b border-ice-400/10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-ice-500 to-blue-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="message-circle" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-white text-sm leading-tight truncate">abyss-void from voix kuruzen</h1>
+                        <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
+                            <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="conn-text">متصل أونلاين</span>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar(false)" class="md:hidden p-2 rounded-xl text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-3 grid grid-cols-2 gap-2 border-b border-ice-400/10">
+                <button onclick="openRoomModal('create')" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-ice-500/20 hover:bg-ice-500/30 border border-ice-400/30 text-ice-200 text-xs font-bold">غرفة جديدة</button>
+                <button onclick="openRoomModal('join')" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-abyss-800 hover:bg-abyss-700 border border-white/10 text-slate-200 text-xs font-bold">دخول برقم</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3 space-y-1.5" id="rooms-list"></div>
+
+            <div class="p-3 border-t border-ice-400/10 bg-abyss-950/60 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="sidebar-avatar" class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-extrabold text-sm shrink-0 bg-ice-500">؟</div>
+                    <div class="min-w-0">
+                        <div id="sidebar-name" class="text-sm font-bold text-white truncate">مستخدم</div>
+                        <div id="sidebar-key-badge" class="text-[10px] text-ice-300 font-mono truncate">Key: ---</div>
+                    </div>
+                </div>
+                <button onclick="lockApp()" title="خروج" class="p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </aside>
+
+        <div id="sidebar-overlay" onclick="toggleSidebar(false)" class="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm hidden md:hidden"></div>
+
+        <!-- Chat Area -->
+        <main class="flex-1 flex flex-col h-full min-w-0 relative">
+            <header class="px-4 py-3 bg-abyss-900/80 backdrop-blur-xl border-b border-ice-400/15 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="md:hidden p-2 rounded-xl bg-white/5 text-slate-300 hover:text-white">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h2 id="current-room-name" class="font-extrabold text-white text-sm sm:text-base truncate">الغرفة العامة</h2>
+                            <span id="current-room-code" class="px-2 py-0.5 rounded-md bg-ice-500/15 border border-ice-400/30 text-ice-300 text-[10px] font-mono">GENERAL</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate">الإرسال مفتوح للجميع بدون أي حدود</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="leaveCurrentRoom()" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/30 text-amber-300 text-xs font-bold">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">تغيير الغرفة</span>
+                    </button>
+                    <button onclick="openOnlineModal()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span id="online-count-badge">1</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pinned Message -->
+            <div id="pinned-bar" class="hidden px-4 py-2 bg-amber-500/10 border-b border-amber-400/20 flex items-center justify-between gap-2 text-xs text-amber-200 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="pin" class="w-3.5 h-3.5 shrink-0 text-amber-400"></i>
+                    <span id="pinned-text" class="truncate"></span>
+                </div>
+                <button onclick="unpinMessage()" class="text-amber-300 hover:text-white p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </div>
+
+            <!-- Messages Container -->
+            <div id="messages-container" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-3 select-text theme-abyss">
+                <div class="text-center py-12 text-slate-500 text-xs">جاري الاتصال بالسحابة...</div>
+            </div>
+
+            <!-- Reply Preview Bar -->
+            <div id="reply-bar" class="hidden px-4 py-2 bg-abyss-850 border-t border-ice-400/20 flex items-center justify-between gap-2 text-xs shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <i data-lucide="corner-up-left" class="w-4 h-4 text-ice-400 shrink-0"></i>
+                    <span class="text-ice-300 font-bold shrink-0" id="reply-sender"></span>
+                    <span class="text-slate-300 truncate" id="reply-text"></span>
+                </div>
+                <button type="button" onclick="cancelReply()" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- Media Preview Bar -->
+            <div id="image-preview-bar" class="hidden px-4 py-2.5 bg-abyss-850 border-t border-ice-400/20 flex items-center gap-3 shrink-0">
+                <img id="image-preview-el" src="" alt="preview" class="hidden w-14 h-14 object-cover rounded-xl border border-ice-400/30">
+                <video id="video-preview-el" src="" class="hidden w-20 h-14 object-cover rounded-xl border border-ice-400/30" muted></video>
+                <span id="media-preview-label" class="text-xs text-slate-300 flex-1 truncate">ملف جاهز للإرسال</span>
+                <button type="button" onclick="clearPendingImage()" class="p-2 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+
+            <!-- Input Area with Camera & Video -->
+            <form onsubmit="handleSendMessage(event)" class="p-3 sm:p-4 bg-abyss-900/90 backdrop-blur-xl border-t border-ice-400/15 flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+                <input type="file" id="image-file-input" accept="image/*,video/*,audio/*" class="hidden" onchange="handleMediaSelect(event)">
+                <input type="file" id="camera-photo-input" accept="image/*" capture="environment" class="hidden" onchange="handleMediaSelect(event)">
+                <input type="file" id="camera-video-input" accept="video/*" capture="environment" class="hidden" onchange="handleMediaSelect(event)">
+
+                <button type="button" onclick="document.getElementById('image-file-input').click()" title="رفع صورة أو فيديو" class="p-2.5 rounded-xl bg-white/5 hover:bg-ice-500/20 text-slate-300 hover:text-ice-200 shrink-0">
+                    <i data-lucide="paperclip" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="document.getElementById('camera-photo-input').click()" title="التقاط صورة بالكاميرا" class="p-2.5 rounded-xl bg-white/5 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-300 shrink-0">
+                    <i data-lucide="camera" class="w-5 h-5"></i>
+                </button>
+                <button type="button" onclick="document.getElementById('camera-video-input').click()" title="تصوير فيديو بالكاميرا" class="p-2.5 rounded-xl bg-white/5 hover:bg-purple-500/20 text-slate-300 hover:text-purple-300 shrink-0">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                </button>
+                <input type="text" id="message-input" placeholder="اكتب رسالتك هنا..." autocomplete="off" class="flex-1 bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ice-400">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-ice-500 to-blue-600 hover:from-ice-400 hover:to-blue-500 text-white font-bold text-sm flex items-center gap-1.5 shadow-lg shadow-ice-500/20 shrink-0">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">إرسال</span>
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <!-- Room Modal -->
+    <div id="room-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+        <div class="w-full max-w-sm rounded-3xl bg-abyss-900 border border-ice-400/20 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="room-modal-title" class="font-extrabold text-white text-base">إنشاء غرفة جديدة</h3>
+                <button onclick="closeModal('room-modal')" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="room-name-group">
+                <input type="text" id="room-name-input" maxlength="25" placeholder="اسم الغرفة" class="w-full bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white">
+            </div>
+            <input type="text" id="room-code-input" maxlength="20" placeholder="رقم الغرفة (مثال: 101)" class="w-full bg-abyss-950 border border-ice-400/20 rounded-xl px-4 py-2.5 text-sm text-white font-mono">
+            <button onclick="submitRoomModal()" class="w-full py-2.5 rounded-xl bg-ice-500 hover:bg-ice-400 text-white font-bold text-sm">دخول الغرفة</button>
+        </div>
+    </div>
+
+    <!-- Online Modal -->
+    <div id="online-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-md">
+        <div class="w-full max-w-sm rounded-3xl bg-abyss-900 border border-ice-400/20 p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="font-extrabold text-white text-sm">المتصلون الآن</h3>
+                <button onclick="closeModal('online-modal')" class="p-1 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="online-users-list" class="max-h-64 overflow-y-auto space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="lightbox" onclick="this.classList.add('hidden'); this.classList.remove('flex')" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md cursor-zoom-out">
+        <img id="lightbox-img" src="" alt="full" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl">
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = 'abyssal-chat-app';
+        const firebaseConfig = {
+            apiKey: "AIzaSyApyMGavwxDkAusArdpCxTm5gpSI6Utu4w",
+            authDomain: "nnnnnn-91740.firebaseapp.com",
+            projectId: "nnnnnn-91740",
+            storageBucket: "nnnnnn-91740.firebasestorage.app",
+            messagingSenderId: "871635991291",
+            appId: "1:871635991291:web:00dbcbc4ce3086be43ce5e",
+            measurementId: "G-XR3ESC8BC6"
+        };
+        const AVATAR_COLORS = ['#0ea5e9', '#8b5cf6', '#10b981', '#f43f5e', '#f59e0b', '#06b6d4'];
+
+        let auth = null, db = null, currentUser = null;
+        let currentRoomCode = 'GENERAL';
+        let allRooms = [{ code: 'GENERAL', name: 'الغرفة العامة', openedAt: Date.now() }];
+        let allMessages = [];
+        let presenceMap = {};
+        let unsubscribeMessages = null;
+        let gateMode = 'new';
+        let replyTarget = null;
+        let pendingImageBase64 = null;
+        let pendingVideoBase64 = null;
+
+        let myProfile = {
+            name: 'مستخدم',
+            color: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+            userKey: '',
+            password: ''
+        };
+
+        function safeCreateIcons() {
+            try { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[s]);
+        }
+
+        window.showToast = function(msg, type = 'info') {
+            const box = document.getElementById('toast-container');
+            if (!box) return;
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-abyss-800 border border-ice-400/30';
+            el.className = `${bg} text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl msg-anim`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        };
+
+        window.toggleSidebar = function(show) {
+            document.getElementById('sidebar').classList.toggle('translate-x-full', !show);
+            document.getElementById('sidebar-overlay').classList.toggle('hidden', !show);
+        };
+
+        window.openModal = function(id) {
+            const el = document.getElementById(id);
+            if (el) { el.classList.remove('hidden'); el.classList.add('flex'); safeCreateIcons(); }
+        };
+
+        window.closeModal = function(id) {
+            const el = document.getElementById(id);
+            if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+        };
+
+        window.setGateMode = function(mode) {
+            gateMode = mode;
+            document.getElementById('gate-name-group').classList.toggle('hidden', mode === 'existing');
+            document.getElementById('gate-mode-existing').className = mode === 'existing'
+                ? 'py-2.5 rounded-lg text-xs font-bold bg-ice-500/20 border border-ice-400/40 text-ice-200'
+                : 'py-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent';
+            document.getElementById('gate-mode-new').className = mode === 'new'
+                ? 'py-2.5 rounded-lg text-xs font-bold bg-ice-500/20 border border-ice-400/40 text-ice-200'
+                : 'py-2.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white border border-transparent';
+        };
+
+        window.handleAuthGateSubmit = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('gate-name-input').value.trim();
+            const key = document.getElementById('gate-key-input').value.trim();
+            const pass = document.getElementById('gate-pass-input').value;
+            const err = document.getElementById('gate-error');
+            err.classList.add('hidden');
+
+            if (!key || key.length < 3) {
+                err.textContent = 'يرجى إدخال رقم Key (3 أحرف على الأقل).';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (gateMode === 'new') {
+                if (!name || pass.length < 4) {
+                    err.textContent = 'الاسم وكلمة السر (4 أحرف على الأقل) إجباريان.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                myProfile.name = name;
+                myProfile.userKey = key;
+                myProfile.password = pass;
+            } else {
+                if (key !== myProfile.userKey || (myProfile.password && pass !== myProfile.password)) {
+                    myProfile.name = name || myProfile.name || 'مستخدم';
+                    myProfile.userKey = key;
+                    myProfile.password = pass;
+                }
+            }
+            try { localStorage.setItem('abyssal_profile_local', JSON.stringify(myProfile)); } catch (e) {}
+            updateProfileUI();
+            document.getElementById('auth-gate').classList.add('hidden');
+            const rs = document.getElementById('room-select-gate');
+            rs.classList.remove('hidden'); rs.classList.add('flex');
+            safeCreateIcons();
+        };
+
+        function updateProfileUI() {
+            document.getElementById('sidebar-name').textContent = myProfile.name;
+            document.getElementById('sidebar-avatar').textContent = (myProfile.name || 'م').charAt(0);
+            document.getElementById('sidebar-avatar').style.backgroundColor = myProfile.color;
+            document.getElementById('sidebar-key-badge').textContent = `Key: ${myProfile.userKey || '---'}`;
+        }
+
+        window.lockApp = function() {
+            document.getElementById('auth-gate').classList.remove('hidden');
+        };
+
+        window.enterPublicGeneralRoom = function() {
+            closeModal('room-select-gate');
+            selectRoom('GENERAL', 'الغرفة العامة');
+        };
+
+        window.enterPrivateRoom = function(e) {
+            e.preventDefault();
+            const code = document.getElementById('priv-room-code').value.trim().toUpperCase();
+            const name = document.getElementById('priv-room-name').value.trim() || `غرفة ${code}`;
+            if (!code) return;
+            closeModal('room-select-gate');
+            selectRoom(code, name);
+        };
+
+        window.leaveCurrentRoom = function() {
+            openModal('room-select-gate');
+        };
+
+        window.openRoomModal = function(mode) {
+            document.getElementById('room-modal-title').textContent = mode === 'create' ? 'إنشاء غرفة جديدة' : 'دخول لغرفة برقمها';
+            document.getElementById('room-name-group').classList.toggle('hidden', mode === 'join');
+            openModal('room-modal');
+        };
+
+        window.submitRoomModal = function() {
+            const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+            const name = document.getElementById('room-name-input').value.trim() || `غرفة ${code}`;
+            if (!code) return;
+            selectRoom(code, name);
+            closeModal('room-modal');
+            toggleSidebar(false);
+        };
+
+        window.selectRoom = function(code, name) {
+            currentRoomCode = code;
+            if (!allRooms.find(r => r.code === code)) {
+                allRooms.unshift({ code, name, openedAt: Date.now() });
+            }
+            document.getElementById('current-room-name').textContent = name;
+            document.getElementById('current-room-code').textContent = code;
+            renderRoomsList();
+            subscribeToRoomMessages(code);
+        };
+
+        function renderRoomsList() {
+            const box = document.getElementById('rooms-list');
+            box.innerHTML = allRooms.map(r => `
+                <button type="button" onclick="selectRoom('${escapeHtml(r.code)}', '${escapeHtml(r.name)}'); toggleSidebar(false);"
+                    class="w-full p-3 rounded-xl text-right flex items-center gap-2.5 border ${r.code === currentRoomCode ? 'bg-ice-500/20 border-ice-400/40 text-white' : 'bg-abyss-950/60 border-white/5 text-slate-300'}">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ${r.code === currentRoomCode ? 'bg-ice-500 text-white' : 'bg-abyss-800 text-ice-300'}">${r.code === 'GENERAL' ? '🌐' : '#'}</div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${escapeHtml(r.name)}</div>
+                        <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(r.code)}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function subscribeToRoomMessages(roomCode) {
+            if (!db) return;
+            if (unsubscribeMessages) { try { unsubscribeMessages(); } catch (e) {} }
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+            const q = query(colRef, where('roomCode', '==', roomCode));
+            unsubscribeMessages = onSnapshot(q, (snap) => {
+                allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                renderMessages();
+            }, (err) => {
+                console.error('Firestore read error:', err);
+                showToast('خطأ في قراءة الرسائل: ' + (err.code || err.message || ''), 'error');
+            });
+        }
+
+        window.handleMediaSelect = function(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const bar = document.getElementById('image-preview-bar');
+            const imgEl = document.getElementById('image-preview-el');
+            const vidEl = document.getElementById('video-preview-el');
+            pendingImageBase64 = null; pendingVideoBase64 = null;
+            imgEl.classList.add('hidden'); vidEl.classList.add('hidden');
+
+            const reader = new FileReader();
+            if (file.type.startsWith('image/')) {
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const max = 800;
+                        let w = img.width, h = img.height;
+                        if (w > max || h > max) {
+                            if (w > h) { h = Math.round(h * max / w); w = max; }
+                            else { w = Math.round(w * max / h); h = max; }
+                        }
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        pendingImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                        imgEl.src = pendingImageBase64;
+                        imgEl.classList.remove('hidden');
+                        document.getElementById('media-preview-label').textContent = `صورة جاهزة: ${file.name}`;
+                        bar.classList.remove('hidden');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            } else if (file.type.startsWith('video/')) {
+                reader.onload = (ev) => {
+                    pendingVideoBase64 = ev.target.result;
+                    vidEl.src = pendingVideoBase64;
+                    vidEl.classList.remove('hidden');
+                    document.getElementById('media-preview-label').textContent = `فيديو جاهز: ${file.name}`;
+                    bar.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+            e.target.value = '';
+        };
+
+        window.clearPendingImage = function() {
+            pendingImageBase64 = null; pendingVideoBase64 = null;
+            document.getElementById('image-preview-bar').classList.add('hidden');
+        };
+
+        window.startReply = function(msgId) {
+            const m = allMessages.find(x => x.id === msgId);
+            if (!m) return;
+            replyTarget = m;
+            document.getElementById('reply-sender').textContent = m.senderName || 'عضو';
+            document.getElementById('reply-text').textContent = m.text || (m.video ? 'فيديو' : 'صورة');
+            document.getElementById('reply-bar').classList.remove('hidden');
+            document.getElementById('message-input').focus();
+        };
+
+        window.cancelReply = function() {
+            replyTarget = null;
+            document.getElementById('reply-bar').classList.add('hidden');
+        };
+
+        window.copyMessageText = function(msgId) {
+            const m = allMessages.find(x => x.id === msgId);
+            if (!m || !m.text) return;
+            const ta = document.createElement('textarea');
+            ta.value = m.text; document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); showToast('تم نسخ الرسالة ✓', 'success'); } catch (e) {}
+            ta.remove();
+        };
+
+        window.pinMessage = async function(msgId) {
+            if (!db) return;
+            try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', msgId), { pinned: true }); } catch (e) {}
+        };
+
+        window.unpinMessage = async function() {
+            const p = allMessages.find(m => m.pinned);
+            if (p && db) { try { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', p.id), { pinned: false }); } catch (e) {} }
+        };
+
+        window.deleteMessage = async function(msgId) {
+            if (!db) return;
+            try { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', msgId)); } catch (e) {}
+        };
+
+        window.openLightbox = function(src) {
+            document.getElementById('lightbox-img').src = src;
+            openModal('lightbox');
+        };
+
+        window.handleSendMessage = async function(e) {
+            e.preventDefault();
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text && !pendingImageBase64 && !pendingVideoBase64) return;
+
+            const activeUid = currentUser ? currentUser.uid : 'local_user';
+            const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const payload = {
+                id: msgId,
+                roomCode: currentRoomCode,
+                text,
+                image: pendingImageBase64 || null,
+                video: pendingVideoBase64 || null,
+                senderId: activeUid,
+                senderName: myProfile.name,
+                senderColor: myProfile.color,
+                timestamp: Date.now(),
+                replyTo: replyTarget ? { senderName: replyTarget.senderName, text: replyTarget.text || 'وسائط' } : null,
+                pinned: false
+            };
+
+            // إظهار الرسالة فوراً على الشاشة (بدون انتظار السيرفر)
+            allMessages.push(payload);
+            renderMessages();
+
+            input.value = '';
+            clearPendingImage();
+            cancelReply();
+
+            if (db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', msgId), payload);
+                    showToast('تم إرسال الرسالة للسحابة ✓', 'success');
+                } catch (err) {
+                    console.error('Firebase send error:', err);
+                    showToast('فشل الرفع لـ Firebase: ' + (err.code || err.message || ''), 'error');
+                }
+            } else {
+                showToast('تنبيه: أنت غير متصل بـ Firebase الآن!', 'error');
+            }
+        };
+
+        function renderMessages() {
+            const box = document.getElementById('messages-container');
+            const pinned = [...allMessages].reverse().find(m => m.pinned);
+            const pBar = document.getElementById('pinned-bar');
+            if (pinned) {
+                document.getElementById('pinned-text').textContent = `${pinned.senderName}: ${pinned.text || 'وسائط'}`;
+                pBar.classList.remove('hidden');
+            } else {
+                pBar.classList.add('hidden');
+            }
+
+            if (allMessages.length === 0) {
+                box.innerHTML = `<div class="text-center py-16 text-slate-500 text-xs">لا توجد رسائل بعد — ابدأ المحادثة الآن!</div>`;
+                return;
+            }
+
+            box.innerHTML = allMessages.map(m => {
+                const isMe = currentUser && m.senderId === currentUser.uid;
+                const rowClass = isMe ? 'justify-start' : 'justify-end';
+                const bubbleStyle = isMe ? 'bubble-ice' : 'bg-abyss-800/95 border border-white/10 text-slate-100';
+                const timeStr = new Date(m.timestamp || Date.now()).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+                return `
+                    <div class="flex ${rowClass} msg-anim group">
+                        <div class="max-w-[85%] sm:max-w-[70%] flex flex-col items-start">
+                            <!-- Sender Name on Right & Controls at Top-Left -->
+                            <div class="w-full flex items-center justify-between gap-3 mb-1 px-1">
+                                <span class="text-[11px] font-bold" style="color:${m.senderColor || '#7dd3fc'}">${escapeHtml(m.senderName || 'عضو')}</span>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="startReply('${m.id}')" class="text-[10px] text-slate-200 hover:text-ice-300 px-1.5 py-0.5 rounded bg-white/10">رد</button>
+                                    ${m.text ? `<button onclick="copyMessageText('${m.id}')" class="text-[10px] text-slate-200 hover:text-emerald-300 px-1.5 py-0.5 rounded bg-white/10">نسخ</button>` : ''}
+                                    <button onclick="pinMessage('${m.id}')" class="text-[10px] text-slate-200 hover:text-amber-300 px-1.5 py-0.5 rounded bg-white/10">تثبيت</button>
+                                    ${isMe ? `<button onclick="deleteMessage('${m.id}')" class="text-[10px] text-slate-200 hover:text-rose-400 px-1.5 py-0.5 rounded bg-white/10">حذف</button>` : ''}
+                                </div>
+                            </div>
+                            <div class="${bubbleStyle} msg-bubble-shadow rounded-2xl px-3.5 py-2.5 space-y-1.5 w-full">
+                                ${m.replyTo ? `<div class="text-[11px] bg-black/25 rounded-lg px-2.5 py-1 border-r-2 border-ice-300 text-ice-100"><span class="font-bold">${escapeHtml(m.replyTo.senderName)}:</span> ${escapeHtml(m.replyTo.text)}</div>` : ''}
+                                ${m.image ? `<img src="${m.image}" loading="lazy" onclick="openLightbox('${m.image}')" class="rounded-xl max-h-64 w-auto object-cover cursor-zoom-in">` : ''}
+                                ${m.video ? `<video controls preload="none" src="${m.video}" class="rounded-xl max-h-64 max-w-full"></video>` : ''}
+                                ${m.text ? `<div class="text-sm leading-relaxed break-words whitespace-pre-wrap">${escapeHtml(m.text)}</div>` : ''}
+                                <div class="text-[10px] opacity-80 text-left">${timeStr}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.scrollTop = box.scrollHeight;
+            safeCreateIcons();
+        }
+
+        window.openOnlineModal = function() {
+            const list = document.getElementById('online-users-list');
+            const users = Object.values(presenceMap);
+            list.innerHTML = users.length ? users.map(u => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-abyss-950 border border-white/5">
+                    <span class="text-xs font-bold text-white">${escapeHtml(u.name || 'عضو')}</span>
+                    <span class="text-[10px] text-emerald-400 font-bold">متصل الآن</span>
+                </div>
+            `).join('') : '<div class="text-center text-xs text-slate-400 py-4">أنت متصل الآن</div>';
+            openModal('online-modal');
+        };
+
+        async function init() {
+            safeCreateIcons();
+            try {
+                const saved = localStorage.getItem('abyssal_profile_local');
+                if (saved) { myProfile = { ...myProfile, ...JSON.parse(saved) }; setGateMode('existing'); }
+            } catch (e) {}
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                await signInAnonymously(auth);
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    currentUser = user;
+                    document.getElementById('conn-text').textContent = 'متصل بالسحابة ✓';
+                    document.getElementById('conn-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                    selectRoom(currentRoomCode, 'الغرفة العامة');
+                    setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'presence', user.uid), {
+                        uid: user.uid, name: myProfile.name, lastSeen: Date.now()
+                    }).catch(() => {});
+                    onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'presence'), (snap) => {
+                        presenceMap = {};
+                        snap.forEach(d => { presenceMap[d.id] = d.data(); });
+                        document.getElementById('online-count-badge').textContent = Math.max(1, Object.keys(presenceMap).length);
+                    }, () => {});
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                document.getElementById('conn-text').textContent = 'خطأ اتصال: ' + (err.code || 'غير معروف');
+                document.getElementById('conn-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
+                showToast('فشل الاتصال بـ Firebase: ' + (err.code || err.message || ''), 'error');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

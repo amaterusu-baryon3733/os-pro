@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🕹 صالة ألعاب HTML5 — Abyss Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background: radial-gradient(circle at top, #1e1b4b 0%, #090d1a 55%, #020308 100%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .mode-active-offline {
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #fff;
+      border-color: rgba(110, 231, 183, 0.7);
+      box-shadow: 0 8px 24px -8px rgba(16, 185, 129, 0.55);
+    }
+    .mode-active-online {
+      background: linear-gradient(135deg, #e11d48, #7c3aed);
+      color: #fff;
+      border-color: rgba(251, 113, 133, 0.7);
+      box-shadow: 0 8px 24px -8px rgba(225, 29, 72, 0.55);
+    }
+    .mode-active-board {
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      color: #fff;
+      border-color: rgba(252, 211, 77, 0.7);
+      box-shadow: 0 8px 24px -8px rgba(245, 158, 11, 0.55);
+    }
+    .mode-active-lib {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      border-color: rgba(125, 211, 252, 0.7);
+      box-shadow: 0 8px 24px -8px rgba(14, 165, 233, 0.55);
+    }
+  </style>
+
+<!-- OLED Midnight Polish -->
+<style id="abyss-oled-polish">
+  :root { color-scheme: dark; }
+  html, body {
+    background-color: #030407 !important;
+    color: #e4e4e7 !important;
+  }
+  .glass, .surface {
+    background: rgba(8, 10, 14, 0.86) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  .d4-icon {
+    background: rgba(8, 9, 13, 0.72) !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+  }
+  .d4-icon:hover {
+    background: rgba(16, 18, 25, 0.92) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+  }
+  .d4-win {
+    background: rgba(6, 7, 10, 0.98) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  .d4-win-hdr {
+    background: rgba(11, 13, 18, 0.98) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  #d4-topbar, #d4-taskbar {
+    background: rgba(4, 5, 8, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  /* Sleek minimal scrollbars */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+</style>
+
+</head>
+<body class="p-3 sm:p-5">
+  <div class="max-w-4xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <header class="glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-lg font-extrabold text-white">🕹 صالة ألعاب HTML5</h1>
+        <p class="text-xs text-cyan-200/85">اختار الوضع: العب أوفلاين بدون نت أو أونلاين مع أصحابك في ثواني</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="fb-badge" class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/30 text-[11px] font-bold text-amber-200">جاري الاتصال...</span>
+        <a href="dark_os.html" class="btn-ghost px-3 py-1.5 rounded-lg font-medium">Dark OS</a>
+        <a href="android_launcher.html" class="px-3 py-1.5 rounded-xl bg-violet-600/80 hover:bg-violet-500 text-xs font-extrabold text-white">📱 اللانشر</a>
+        <a href="emulator_hub.html" class="px-3 py-1.5 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-xs font-extrabold text-white">🎮 المحاكيات</a>
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">↩ التطبيق</a>
+      </div>
+    </header>
+
+    <!-- Player Profile Bar -->
+    <section class="glass rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+        <span class="font-bold text-cyan-300 shrink-0">👤 اسمك:</span>
+        <input id="player-name" type="text" maxlength="24" placeholder="اكتب اسمك في اللعب الجماعي" class="bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 text-white flex-1 min-w-0" />
+        <button type="button" onclick="savePlayerName()" class="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold shrink-0">حفظ</button>
+      </div>
+      <span id="player-saved-msg" class="text-[11px] text-emerald-300 font-bold"></span>
+    </section>
+
+    <!-- Big Clear Mode Switcher -->
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-extrabold">
+      <button type="button" id="mode-btn-offline" onclick="switchMode('offline')" class="p-3 rounded-2xl border border-white/10 transition flex flex-col items-center gap-1 mode-active-offline">
+        <span class="text-xl">📴</span>
+        <span>وضع أوفلاين</span>
+        <span class="text-[10px] font-semibold opacity-85">بدون نت على جهازك</span>
+      </button>
+      <button type="button" id="mode-btn-online" onclick="switchMode('online')" class="p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-800/80 text-slate-200 transition flex flex-col items-center gap-1">
+        <span class="text-xl">🌐</span>
+        <span>وضع أونلاين</span>
+        <span class="text-[10px] font-semibold opacity-75">غرف ولعب جماعي</span>
+      </button>
+      <button type="button" id="mode-btn-board" onclick="switchMode('board')" class="p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-800/80 text-slate-200 transition flex flex-col items-center gap-1">
+        <span class="text-xl">🏆</span>
+        <span>لوحة الشرف</span>
+        <span class="text-[10px] font-semibold opacity-75">أعلى النتائج لايف</span>
+      </button>
+      <button type="button" id="mode-btn-lib" onclick="switchMode('lib')" class="p-3 rounded-2xl border border-white/10 bg-slate-900/70 hover:bg-slate-800/80 text-slate-200 transition flex flex-col items-center gap-1">
+        <span class="text-xl">➕</span>
+        <span>مكتبة ألعابي</span>
+        <span class="text-[10px] font-semibold opacity-75">أضف HTML5 أو ملف</span>
+      </button>
+    </nav>
+
+    <!-- Active Game Stage (Shared by Offline & Online) -->
+    <section id="stage-box" class="glass rounded-3xl p-4 space-y-3 hidden border border-cyan-400/30">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="stage-mode-pill" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold">أوفلاين</span>
+          <h3 id="stage-label" class="text-sm font-extrabold text-white truncate">اللعبة</h3>
+        </div>
+        <div class="flex gap-1.5">
+          <button type="button" onclick="toggleStageFull()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold">⛶ ملء الشاشة</button>
+          <button type="button" onclick="closeStage()" class="px-2.5 py-1 rounded-lg bg-rose-600/70 hover:bg-rose-500 text-[11px] font-bold">✕ خروج من اللعبة</button>
+        </div>
+      </div>
+      <div id="stage-content" class="w-full min-h-[360px] rounded-2xl bg-black/60 border border-white/10 overflow-hidden flex flex-col items-center justify-center p-3"></div>
+    </section>
+
+    <!-- ==================== MODE 1: OFFLINE ==================== -->
+    <section id="view-offline" class="glass rounded-3xl p-4 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-emerald-300">📴 ألعاب أوفلاين (تشتغل فورًا بدون نت)</h2>
+          <p class="text-[11px] text-slate-300">العب لوحدك أو ضد الكمبيوتر أو مع صاحبك على نفس الموبايل.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+        
+        <!-- games-batch-1-installed -->
+        <a href="games/chess/chess-main/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">♟️ شطرنج (Chess)</span>
+          <span class="text-[11px] text-emerald-400">لوحة كاملة • أوفلاين</span>
+        </a>
+        <a href="games/domino/Domino-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🁢 دومينو (Domino)</span>
+          <span class="text-[11px] text-emerald-400">لاعبان • أوفلاين</span>
+        </a>
+        <a href="games/tetris/tetris-light-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🧱 تيتريس (Tetris)</span>
+          <span class="text-[11px] text-emerald-400">كلاسيك • أوفلاين</span>
+        </a>
+        <a href="games/sudoku/sudoku-main/sudoku-web/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🔢 سودوكو (Sudoku)</span>
+          <span class="text-[11px] text-emerald-400">ألغاز • أوفلاين</span>
+        </a>
+        <a href="games/game2048/2048-Game-main/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🎯 2048 PRO</span>
+          <span class="text-[11px] text-emerald-400">أرقام • أوفلاين</span>
+        </a>
+        
+        <!-- games-batch-2-installed -->
+        <a href="games/chess_v2/Chess-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">♟️ شطرنج (نسخة 2)</span>
+          <span class="text-[11px] text-sky-400">لوحة مختلفة • أوفلاين</span>
+        </a>
+        <a href="games/tetris_v2/Tetris-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🧱 تيتريس (نسخة 2)</span>
+          <span class="text-[11px] text-sky-400">نسخة تانية • أوفلاين</span>
+        </a>
+        <a href="games/flappy/HTML5-Flappy-Bird-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🐤 فلابي بيرد</span>
+          <span class="text-[11px] text-sky-400">أركيد • أوفلاين</span>
+        </a>
+        <a href="games/minesweeper/minesweeper-html5-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">💣 كاسحة الألغام</span>
+          <span class="text-[11px] text-sky-400">ذكاء • أوفلاين</span>
+        </a>
+        <a href="games/connect4_v1/connect-4-main/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🔴 أربعة في صف (1)</span>
+          <span class="text-[11px] text-sky-400">لاعبان • أوفلاين</span>
+        </a>
+        <a href="games/connect4_v2/connect-four-main/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🟡 أربعة في صف (2)</span>
+          <span class="text-[11px] text-sky-400">لاعبان • أوفلاين</span>
+        </a>
+        <a href="games/connect4_v3/connect4-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🟠 أربعة في صف (3)</span>
+          <span class="text-[11px] text-sky-400">لاعبان • أوفلاين</span>
+        </a>
+        <a href="games/football/football-game-master/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">⚽ كرة قدم (1)</span>
+          <span class="text-[11px] text-sky-400">رياضة • أوفلاين</span>
+        </a>
+        <a href="games/soccer/CanvasSoccer-master/football.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🥅 Canvas Soccer</span>
+          <span class="text-[11px] text-sky-400">كرة قدم • أوفلاين</span>
+        </a>
+        <a href="games/mc_clone/minecraft-threejs-clone-main/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">⛏️ ماين كرافت 3D (1)</span>
+          <span class="text-[11px] text-sky-400">Three.js • WebGL</span>
+        </a>
+        <a href="games/mc_main/minecraft-threejs-main/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🟩 ماين كرافت 3D (2)</span>
+          <span class="text-[11px] text-sky-400">Three.js • WebGL</span>
+        </a>
+        
+        <!-- games-batch-3-installed -->
+        <a href="games/gh_games/games-gh-pages/bounce/index.html" class="game-card surface-2 p-4 rounded-xl flex flex-col gap-1.5">
+          <span class="font-bold text-zinc-100 text-sm">🎮 مجموعة ألعاب HTML5</span>
+          <span class="text-[11px] text-amber-400">كوليكشن كاملة • أوفلاين</span>
+        </a>
+        <a href="block_blast.html" class="p-4 rounded-2xl bg-gradient-to-br from-fuchsia-600/30 to-indigo-600/30 border border-fuchsia-400/40 hover:border-fuchsia-300 flex flex-col items-center gap-1.5 text-center font-extrabold">
+          <span class="text-3xl">🧩</span>
+          <span>بلوك بلاست</span>
+          <span class="text-[10px] text-fuchsia-200/80 font-semibold">فردي • أوفلاين</span>
+        </a>
+        <button type="button" onclick="openBuiltin('2048')" class="p-4 rounded-2xl bg-gradient-to-br from-amber-600/30 to-orange-600/30 border border-amber-400/40 hover:border-amber-300 flex flex-col items-center gap-1.5 text-center font-extrabold">
+          <span class="text-3xl">🔢</span>
+          <span>2048</span>
+          <span class="text-[10px] text-amber-200/80 font-semibold">فردي • أوفلاين</span>
+        </button>
+        <button type="button" onclick="openBuiltin('snake')" class="p-4 rounded-2xl bg-gradient-to-br from-emerald-600/30 to-cyan-600/30 border border-emerald-400/40 hover:border-emerald-300 flex flex-col items-center gap-1.5 text-center font-extrabold">
+          <span class="text-3xl">🐍</span>
+          <span>ثعبان نيون</span>
+          <span class="text-[10px] text-emerald-200/80 font-semibold">فردي • أوفلاين</span>
+        </button>
+        <button type="button" onclick="openBuiltin('xo_ai')" class="p-4 rounded-2xl bg-gradient-to-br from-sky-600/30 to-blue-600/30 border border-sky-400/40 hover:border-sky-300 flex flex-col items-center gap-1.5 text-center font-extrabold">
+          <span class="text-3xl">🤖</span>
+          <span>X / O ضد الكمبيوتر</span>
+          <span class="text-[10px] text-sky-200/80 font-semibold">فردي • أوفلاين</span>
+        </button>
+        <button type="button" onclick="openBuiltin('xo')" class="p-4 rounded-2xl bg-gradient-to-br from-violet-600/30 to-purple-600/30 border border-violet-400/40 hover:border-violet-300 flex flex-col items-center gap-1.5 text-center font-extrabold">
+          <span class="text-3xl">👥</span>
+          <span>X / O (جهاز واحد)</span>
+          <span class="text-[10px] text-violet-200/80 font-semibold">لاعبين محلي</span>
+        </button>
+        <button type="button" onclick="openBuiltin('c4_local')" class="p-4 rounded-2xl bg-gradient-to-br from-teal-600/30 to-cyan-600/30 border border-teal-400/40 hover:border-teal-300 flex flex-col items-center gap-1.5 text-center font-extrabold">
+          <span class="text-3xl">🔴🟡</span>
+          <span>أربعة في صف</span>
+          <span class="text-[10px] text-teal-200/80 font-semibold">لاعبين محلي</span>
+        </button>
+      </div>
+
+      <!-- Saved Offline Custom Games Preview -->
+      <div class="pt-2 border-t border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-cyan-300">📂 ألعابك المحفوظة محليًا (من مكتبة ألعابي)</h3>
+          <button type="button" onclick="switchMode('lib')" class="text-[11px] font-bold text-cyan-200 hover:underline">＋ إضافة لعبة</button>
+        </div>
+        <div id="offline-custom-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 2: ONLINE (EASY ROOMS) ==================== -->
+    <section id="view-online" class="space-y-4 hidden">
+      <!-- Two Crystal-Clear Action Cards: Create vs Join -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Create Room Card -->
+        <div class="glass rounded-3xl p-4 space-y-3 border border-rose-400/25">
+          <h2 class="text-sm font-extrabold text-rose-300">1️⃣ اعمل غرفة جديدة (ضغطة واحدة)</h2>
+          <p class="text-[11px] text-slate-300">اختار اللعبة وهنعملك كود 4 أرقام تشاركه مع صاحبك.</p>
+
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold" id="create-game-chips">
+            <button type="button" data-g="xo" onclick="pickCreateGame('xo')" class="cg-chip p-2 rounded-xl bg-rose-600 text-white border border-rose-300/60">⚔️ X / O</button>
+            <button type="button" data-g="c4" onclick="pickCreateGame('c4')" class="cg-chip p-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10">🔴 4 في صف</button>
+            <button type="button" data-g="custom" onclick="pickCreateGame('custom')" class="cg-chip p-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10">🔗 لعبة تانية</button>
+          </div>
+
+          <div id="custom-room-fields" class="space-y-2 hidden text-xs">
+            <input id="rm-custom-game" type="text" placeholder="اسم اللعبة (شطرنج، دومينو، ماين كرافت...)" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+            <input id="rm-custom-link" type="text" placeholder="رابط اللعبة أو السيرفر (اختياري)" dir="ltr" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+          </div>
+
+          <button type="button" onclick="createRoomEasy()" class="w-full py-2.5 rounded-2xl bg-gradient-to-l from-rose-600 to-violet-600 hover:brightness-110 text-white font-extrabold text-xs shadow-lg">＋ أنشئ غرفة دلوقتي</button>
+          <div id="mp-status" class="text-[11px] text-amber-200 font-bold text-center"></div>
+        </div>
+
+        <!-- Join Room by Code Card -->
+        <div class="glass rounded-3xl p-4 space-y-3 border border-cyan-400/25 flex flex-col justify-between">
+          <div class="space-y-2">
+            <h2 class="text-sm font-extrabold text-cyan-300">2️⃣ ادخل غرفة بكود صاحبك</h2>
+            <p class="text-[11px] text-slate-300">اكتب الكود اللي من 4 أرقام وهندخلك اللعبة فورًا.</p>
+            <input id="join-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="1234" dir="ltr" class="w-full bg-slate-950 border border-cyan-400/40 rounded-2xl px-4 py-3 text-center text-2xl font-mono font-extrabold tracking-[0.4em] text-cyan-200" />
+          </div>
+          <div class="space-y-1.5">
+            <button type="button" onclick="joinRoomByCode()" class="w-full py-2.5 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs">🚀 دخول الغرفة</button>
+            <div id="join-status" class="text-[11px] text-amber-200 font-bold text-center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Rooms List -->
+      <div class="glass rounded-3xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-white">🔥 الغرف المفتوحة دلوقتي (لايف)</h2>
+          <div class="flex gap-1.5 text-[11px] font-bold">
+            <button type="button" onclick="setRoomFilter('all')" id="rf-all" class="px-2.5 py-1 rounded-lg bg-white/20 text-white">الكل</button>
+            <button type="button" onclick="setRoomFilter('waiting')" id="rf-waiting" class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">🟢 متاحة</button>
+            <button type="button" onclick="setRoomFilter('custom')" id="rf-custom" class="px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">🔗 روابط</button>
+          </div>
+        </div>
+        <div id="mp-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="text-slate-400 text-center py-4 col-span-full">جاري تحميل الغرف...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 3: LEADERBOARD ==================== -->
+    <section id="view-board" class="glass rounded-3xl p-4 space-y-3 hidden">
+      <div>
+        <h2 class="text-sm font-extrabold text-amber-300">🏆 لوحة الشرف العالمية</h2>
+        <p class="text-[11px] text-slate-300">ارفع أعلى نتيجة جبتها أوفلاين عشان تظهر لكل أصحابك لايف.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" onclick="submitLocalBest('2048', localStorage.getItem('abyss_2048_best'))" class="px-3 py-1.5 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-white font-bold">⬆ رفع 2048</button>
+        <button type="button" onclick="submitLocalBest('ثعبان نيون', localStorage.getItem('abyss_snake_best'))" class="px-3 py-1.5 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold">⬆ رفع الثعبان</button>
+        <button type="button" onclick="submitLocalBest('بلوك بلاست', localStorage.getItem('abyss_block_blast_best') || localStorage.getItem('bb_best'))" class="px-3 py-1.5 rounded-xl bg-fuchsia-600/80 hover:bg-fuchsia-500 text-white font-bold">⬆ رفع بلوك بلاست</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <input id="lb-game" type="text" placeholder="اسم أي لعبة تانية" class="bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+        <input id="lb-score" type="number" min="1" placeholder="النتيجة / النقاط" class="bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+        <button type="button" onclick="submitManualScore()" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold">🏆 تسجيل في اللوحة</button>
+      </div>
+      <div id="lb-status" class="text-[11px] text-amber-200 font-bold"></div>
+      <div id="lb-list" class="space-y-1.5 text-xs">
+        <div class="text-slate-400 text-center py-3">جاري تحميل لوحة الشرف...</div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 4: CUSTOM HTML5 LIBRARY ==================== -->
+    <section id="view-lib" class="glass rounded-3xl p-4 space-y-3 hidden">
+      <div>
+        <h2 class="text-sm font-extrabold text-cyan-300">➕ أضف ألعاب HTML5 خاصة بيك</h2>
+        <p class="text-[11px] text-slate-300">ضيف رابط أي لعبة أونلاين أو ارفع ملف <code>.html</code> يتحفظ على جهازك ويشتغل بدون نت.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <input id="h5-name" type="text" placeholder="اسم اللعبة (مثال: شطرنج)" class="bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+        <input id="h5-url" type="text" placeholder="رابط اللعبة (https://...)" dir="ltr" class="bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white" />
+        <button type="button" onclick="addCustomUrlGame()" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold">＋ إضافة بالرابط</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="px-3.5 py-2 rounded-xl bg-violet-600/80 hover:bg-violet-500 text-white font-extrabold cursor-pointer">
+          📂 رفع ملف لعبة (.html) وحفظه بدون نت
+          <input type="file" accept=".html,.htm,text/html" class="hidden" onchange="addCustomFileGame(event)" />
+        </label>
+        <span id="h5-status" class="text-amber-200 font-bold text-[11px]"></span>
+      </div>
+      <div id="custom-h5-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+    </section>
+
+  </div>
+
+  <!-- Firebase Module (Shared Project) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyApyMGavwxDkAusArdpCxTm5gpSI6Utu4w",
+      authDomain: "nnnnnn-91740.firebaseapp.com",
+      projectId: "nnnnnn-91740",
+      storageBucket: "nnnnnn-91740.firebasestorage.app",
+      messagingSenderId: "871635991291",
+      appId: "1:871635991291:web:7e0e1d864264f986051c6f"
+    };
+
+    const badge = document.getElementById('fb-badge');
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      window._arcadeFb = { db, appId: 'abyssal-void-chat', collection, doc, setDoc, getDoc, updateDoc, onSnapshot };
+      if (badge) {
+        badge.textContent = '🟢 أونلاين جاهز';
+        badge.className = 'px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-200';
+      }
+      if (typeof window.initArcadeRealtime === 'function') window.initArcadeRealtime();
+    } catch (e) {
+      console.warn('Firebase init error:', e);
+      if (badge) {
+        badge.textContent = '📴 أوفلاين فقط';
+        badge.className = 'px-2.5 py-1 rounded-xl bg-slate-600/40 border border-white/15 text-[11px] font-bold text-slate-200';
+      }
+    }
+  </script>
+
+  <script>
+    // ==================== HELPERS & PROFILE ====================
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function getPlayerName() {
+      let n = (localStorage.getItem('abyss_arcade_name') || localStorage.getItem('abyss_emu_player_id') || '').trim();
+      if (!n) {
+        n = 'لاعب_' + Math.floor(1000 + Math.random() * 9000);
+        localStorage.setItem('abyss_arcade_name', n);
+      }
+      return n;
+    }
+    window.savePlayerName = function() {
+      const val = (document.getElementById('player-name').value || '').trim();
+      if (!val) return;
+      localStorage.setItem('abyss_arcade_name', val);
+      localStorage.setItem('abyss_emu_player_id', val);
+      const m = document.getElementById('player-saved-msg');
+      m.textContent = '✓ تم الحفظ: ' + val;
+      setTimeout(() => { m.textContent = ''; }, 2500);
+    };
+    document.getElementById('player-name').value = getPlayerName();
+
+    function copyText(txt, btnEl) {
+      navigator.clipboard?.writeText(txt);
+      if (btnEl) {
+        const old = btnEl.textContent;
+        btnEl.textContent = '✓ اتنسخ';
+        setTimeout(() => { btnEl.textContent = old; }, 1400);
+      }
+    }
+    window.copyText = copyText;
+
+    // ==================== MODE SWITCHER ====================
+    let _currentMode = 'offline';
+    window.switchMode = function(mode) {
+      _currentMode = mode;
+      const modes = ['offline', 'online', 'board', 'lib'];
+      const activeCls = {
+        offline: 'mode-active-offline',
+        online: 'mode-active-online',
+        board: 'mode-active-board',
+        lib: 'mode-active-lib'
+      };
+      modes.forEach(m => {
+        document.getElementById('view-' + m).classList.toggle('hidden', m !== mode);
+        const btn = document.getElementById('mode-btn-' + m);
+        btn.className = 'p-3 rounded-2xl border transition flex flex-col items-center gap-1 ' +
+          (m === mode ? activeCls[m] : 'border-white/10 bg-slate-900/70 hover:bg-slate-800/80 text-slate-200');
+      });
+    };
+
+    // ==================== STAGE CONTROLLER ====================
+    let _cleanupGame = null;
+    function showStage(label, isOnline = false) {
+      if (_cleanupGame) { _cleanupGame(); _cleanupGame = null; }
+      document.getElementById('stage-label').textContent = label;
+      const pill = document.getElementById('stage-mode-pill');
+      pill.textContent = isOnline ? '🌐 أونلاين' : '📴 أوفلاين';
+      pill.className = isOnline
+        ? 'px-2 py-0.5 rounded-lg bg-rose-500/25 text-rose-200 text-[10px] font-extrabold shrink-0'
+        : 'px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold shrink-0';
+      document.getElementById('stage-box').classList.remove('hidden');
+      document.getElementById('stage-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    window.closeStage = function() {
+      if (_cleanupGame) { _cleanupGame(); _cleanupGame = null; }
+      document.getElementById('stage-content').innerHTML = '';
+      document.getElementById('stage-box').classList.add('hidden');
+    };
+    window.toggleStageFull = function() {
+      const el = document.getElementById('stage-content');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen();
+    };
+
+    // ==================== EASY ROOM SYSTEM ====================
+    let _createGameType = 'xo';
+    let _roomFilter = 'all';
+    let _cachedRooms = [];
+
+    window.pickCreateGame = function(type) {
+      _createGameType = type;
+      document.querySelectorAll('.cg-chip').forEach(b => {
+        const active = b.dataset.g === type;
+        b.className = 'cg-chip p-2 rounded-xl border ' + (active
+          ? 'bg-rose-600 text-white border-rose-300/60'
+          : 'bg-white/10 hover:bg-white/15 text-slate-200 border-white/10');
+      });
+      document.getElementById('custom-room-fields').classList.toggle('hidden', type !== 'custom');
+    };
+
+    window.setRoomFilter = function(f) {
+      _roomFilter = f;
+      ['all', 'waiting', 'custom'].forEach(k => {
+        const el = document.getElementById('rf-' + k);
+        el.className = 'px-2.5 py-1 rounded-lg ' + (k === f ? 'bg-white/20 text-white' : 'bg-white/5 text-slate-300');
+      });
+      renderRoomsList();
+    };
+
+    function renderRoomsList() {
+      const box = document.getElementById('mp-rooms-list');
+      let list = [..._cachedRooms];
+      if (_roomFilter === 'waiting') list = list.filter(r => r.status === 'waiting' && (r.type === 'xo' || r.type === 'c4'));
+      if (_roomFilter === 'custom') list = list.filter(r => r.type === 'custom' || /^https?:\/\//i.test(r.code || ''));
+      if (!list.length) {
+        box.innerHTML = '<div class="text-slate-400 text-center py-4 col-span-full">مفيش غرف في القسم ده دلوقتي — اعمل أول غرفة فوق!</div>';
+        return;
+      }
+      box.innerHTML = list.slice(0, 24).map(r => {
+        const isUrl = /^https?:\/\//i.test(r.code || '');
+        const isBuiltIn = r.type === 'xo' || r.type === 'c4';
+        const statusBadge = isUrl
+          ? '<span class="px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-200 text-[10px] font-bold">🔗 رابط</span>'
+          : r.status === 'playing'
+            ? '<span class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 text-[10px] font-bold">🟡 جارية 2/2</span>'
+            : '<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-200 text-[10px] font-bold">🟢 متاحة</span>';
+        const icon = r.type === 'c4' ? '🔴🟡' : r.type === 'xo' ? '⚔️' : '🎮';
+        const actionBtn = isUrl
+          ? `<a href="${esc(r.code)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shrink-0">↗ فتح</a>`
+          : isBuiltIn
+            ? `<button type="button" onclick="joinRoomSmart('${esc(r.type)}','${esc(r.code)}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-extrabold shrink-0">▶ دخول</button>`
+            : `<button type="button" onclick="copyText('${esc(r.code || '')}', this)" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold shrink-0">📋 نسخ</button>`;
+        return `<div class="p-3 rounded-2xl bg-black/45 border border-white/10 hover:border-white/25 transition flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span>${icon}</span>
+              <span class="font-extrabold text-white truncate">${esc(r.game || 'غرفة')}</span>
+            </div>
+            ${statusBadge}
+          </div>
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-300 truncate">👤 ${esc(r.host || 'لاعب')}${r.guest ? ' vs ' + esc(r.guest) : ''}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-white/10 text-amber-200 font-mono font-extrabold" dir="ltr">${esc(isUrl ? 'رابط خارجي' : (r.code || '----'))}</span>
+          </div>
+          <div class="flex items-center gap-1.5 justify-end pt-0.5">
+            ${!isUrl && r.code ? `<button type="button" onclick="copyText('${esc(r.code)}', this)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-bold">📋 نسخ الكود</button>` : ''}
+            ${actionBtn}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.createRoomEasy = async function() {
+      const fb = window._arcadeFb;
+      const st = document.getElementById('mp-status');
+      if (!fb) { st.textContent = '⚠ مفيش اتصال بـ Firebase — جرب وضع أوفلاين.'; return; }
+      const me = getPlayerName();
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+
+      try {
+        if (_createGameType === 'xo') {
+          await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_xo_rooms', code), {
+            board: Array(9).fill(''), turn: 'X', hostX: me, guestO: '', winner: '', ts: Date.now()
+          });
+          await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_rooms', 'xo_' + code), {
+            type: 'xo', game: 'X / O أونلاين', code, host: me, guest: '', status: 'waiting', ts: Date.now()
+          });
+          st.textContent = '✓ اتعملت غرفة X / O بكود: ' + code;
+          watchXoRoom(code, 'X');
+        } else if (_createGameType === 'c4') {
+          await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_c4_rooms', code), {
+            board: Array(42).fill(''), turn: 'R', hostR: me, guestY: '', winner: '', ts: Date.now()
+          });
+          await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_rooms', 'c4_' + code), {
+            type: 'c4', game: 'أربعة في صف', code, host: me, guest: '', status: 'waiting', ts: Date.now()
+          });
+          st.textContent = '✓ اتعملت غرفة أربعة في صف بكود: ' + code;
+          watchC4Room(code, 'R');
+        } else {
+          const game = (document.getElementById('rm-custom-game').value || '').trim();
+          const link = (document.getElementById('rm-custom-link').value || '').trim();
+          if (!game) { st.textContent = '⚠ اكتب اسم اللعبة الأول.'; return; }
+          const id = 'rm_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+          await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_rooms', id), {
+            type: 'custom', game, code: link || code, host: me, guest: '', status: 'waiting', ts: Date.now()
+          });
+          document.getElementById('rm-custom-game').value = '';
+          document.getElementById('rm-custom-link').value = '';
+          st.textContent = '✓ اتنشرت الغرفة لكل اللاعبين!';
+        }
+        setTimeout(() => { st.textContent = ''; }, 3500);
+      } catch (e) {
+        st.textContent = '⚠ فشل الإنشاء — تأكد من قواعد Firestore.';
+      }
+    };
+
+    window.joinRoomByCode = async function() {
+      const code = (document.getElementById('join-code-input').value || '').trim();
+      const st = document.getElementById('join-status');
+      const fb = window._arcadeFb;
+      if (!fb) { st.textContent = '⚠ مفيش اتصال بـ Firebase.'; return; }
+      if (!/^[0-9]{4}$/.test(code)) { st.textContent = '⚠ اكتب كود من 4 أرقام.'; return; }
+
+      st.textContent = 'جاري البحث...';
+      // Check X/O room first
+      try {
+        const xoSnap = await fb.getDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_xo_rooms', code));
+        if (xoSnap.exists()) { st.textContent = ''; return joinRoomSmart('xo', code); }
+        const c4Snap = await fb.getDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_c4_rooms', code));
+        if (c4Snap.exists()) { st.textContent = ''; return joinRoomSmart('c4', code); }
+        st.textContent = '⚠ مفيش غرفة بالكود ده.';
+      } catch (e) {
+        st.textContent = '⚠ تعذّر البحث — تأكد من قواعد Firestore.';
+      }
+    };
+
+    window.joinRoomSmart = async function(type, code) {
+      const fb = window._arcadeFb;
+      if (!fb) return;
+      const me = getPlayerName();
+      switchMode('online');
+      if (type === 'xo') {
+        const ref = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_xo_rooms', code);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        let role = 'O';
+        if (d.hostX === me) role = 'X';
+        else if (!d.guestO || d.guestO === me) {
+          await fb.updateDoc(ref, { guestO: me });
+          try {
+            await fb.updateDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_rooms', 'xo_' + code), { guest: me, status: 'playing' });
+          } catch {}
+        } else role = 'spectator';
+        watchXoRoom(code, role);
+      } else if (type === 'c4') {
+        const ref = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_c4_rooms', code);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        let role = 'Y';
+        if (d.hostR === me) role = 'R';
+        else if (!d.guestY || d.guestY === me) {
+          await fb.updateDoc(ref, { guestY: me });
+          try {
+            await fb.updateDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_rooms', 'c4_' + code), { guest: me, status: 'playing' });
+          } catch {}
+        } else role = 'spectator';
+        watchC4Room(code, role);
+      }
+    };
+
+    // ==================== ONLINE X/O ====================
+    let _roomUnsub = null;
+    function watchXoRoom(code, myRole) {
+      if (_roomUnsub) { _roomUnsub(); _roomUnsub = null; }
+      showStage(`X / O — غرفة ${code}`, true);
+      const box = document.getElementById('stage-content');
+      const fb = window._arcadeFb;
+      const ref = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_xo_rooms', code);
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      const checkWin = arr => {
+        for (const [a,c,d] of wins) if (arr[a] && arr[a]===arr[c] && arr[a]===arr[d]) return arr[a];
+        return arr.every(Boolean) ? 'draw' : '';
+      };
+
+      _roomUnsub = fb.onSnapshot(ref, snap => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const myLabel = myRole === 'spectator' ? 'مشاهد' : myRole;
+        const isMyTurn = myRole === d.turn && !d.winner;
+        const msg = d.winner === 'draw' ? 'تعادل!' : d.winner ? `فاز ${d.winner} 🎉` : isMyTurn ? 'دورك دلوقتي!' : `في انتظار ${d.turn}...`;
+        box.innerHTML = `<div class="space-y-3 text-center w-full max-w-xs">
+          <div class="flex items-center justify-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-xl bg-white/10 font-mono font-extrabold text-amber-200">كود: ${code}</span>
+            <button type="button" onclick="copyText('${code}', this)" class="px-2.5 py-1 rounded-xl bg-cyan-600/80 hover:bg-cyan-500 text-white font-bold">📋 نسخ</button>
+          </div>
+          <div class="text-[11px] text-slate-300">X: <b>${esc(d.hostX || '-')}</b> vs O: <b>${esc(d.guestO || 'في انتظار لاعب...')}</b> • أنت: <b>${myLabel}</b></div>
+          <div class="text-sm font-extrabold ${isMyTurn ? 'text-emerald-300' : 'text-amber-300'}">${msg}</div>
+          <div class="grid grid-cols-3 gap-2 w-60 mx-auto">
+            ${(d.board || Array(9).fill('')).map((v, i) => `<button type="button" data-i="${i}" class="xoo-cell h-20 rounded-2xl bg-white/10 hover:bg-white/20 text-3xl font-extrabold ${v==='X'?'text-cyan-300':'text-rose-300'}">${v}</button>`).join('')}
+          </div>
+          <button type="button" id="xoo-rst" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">↻ جولة جديدة</button>
+        </div>`;
+        box.querySelectorAll('.xoo-cell').forEach(btn => btn.onclick = async () => {
+          const i = Number(btn.dataset.i);
+          if (myRole !== d.turn || d.winner || d.board[i]) return;
+          const next = [...d.board];
+          next[i] = myRole;
+          await fb.updateDoc(ref, { board: next, turn: myRole === 'X' ? 'O' : 'X', winner: checkWin(next), ts: Date.now() });
+        });
+        document.getElementById('xoo-rst').onclick = async () => {
+          await fb.updateDoc(ref, { board: Array(9).fill(''), turn: 'X', winner: '', ts: Date.now() });
+        };
+      });
+      _cleanupGame = () => { if (_roomUnsub) { _roomUnsub(); _roomUnsub = null; } };
+    }
+
+    // ==================== ONLINE CONNECT 4 (4 IN A ROW) ====================
+    function checkC4Win(b) {
+      const idx = (r, c) => r * 7 + c;
+      const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 7; c++) {
+          const v = b[idx(r,c)];
+          if (!v) continue;
+          for (const [dr, dc] of dirs) {
+            let ok = true;
+            for (let k = 1; k < 4; k++) {
+              const nr = r + dr*k, nc = c + dc*k;
+              if (nr < 0 || nr >= 6 || nc < 0 || nc >= 7 || b[idx(nr,nc)] !== v) { ok = false; break; }
+            }
+            if (ok) return v;
+          }
+        }
+      }
+      return b.every(Boolean) ? 'draw' : '';
+    }
+
+    function watchC4Room(code, myRole) {
+      if (_roomUnsub) { _roomUnsub(); _roomUnsub = null; }
+      showStage(`أربعة في صف — غرفة ${code}`, true);
+      const box = document.getElementById('stage-content');
+      const fb = window._arcadeFb;
+      const ref = fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_c4_rooms', code);
+
+      _roomUnsub = fb.onSnapshot(ref, snap => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const b = d.board || Array(42).fill('');
+        const isMyTurn = myRole === d.turn && !d.winner;
+        const nameOf = r => r === 'R' ? 'الأحمر 🔴' : 'الأصفر 🟡';
+        const msg = d.winner === 'draw' ? 'تعادل!' : d.winner ? `فاز ${nameOf(d.winner)} 🎉` : isMyTurn ? 'دورك دلوقتي!' : `في انتظار ${nameOf(d.turn)}...`;
+        box.innerHTML = `<div class="space-y-3 text-center w-full max-w-sm">
+          <div class="flex items-center justify-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-xl bg-white/10 font-mono font-extrabold text-amber-200">كود: ${code}</span>
+            <button type="button" onclick="copyText('${code}', this)" class="px-2.5 py-1 rounded-xl bg-cyan-600/80 hover:bg-cyan-500 text-white font-bold">📋 نسخ</button>
+          </div>
+          <div class="text-[11px] text-slate-300">🔴 ${esc(d.hostR || '-')} vs 🟡 ${esc(d.guestY || 'في انتظار لاعب...')} • أنت: <b>${myRole === 'spectator' ? 'مشاهد' : nameOf(myRole)}</b></div>
+          <div class="text-sm font-extrabold ${isMyTurn ? 'text-emerald-300' : 'text-amber-300'}">${msg}</div>
+          <div class="grid grid-cols-7 gap-1.5 bg-blue-950/90 p-2 rounded-2xl border border-blue-400/30 mx-auto max-w-[320px]">
+            ${b.map((v, i) => `<button type="button" data-c="${i % 7}" class="c4-cell w-9 h-9 rounded-full transition ${v==='R'?'bg-rose-500 shadow-inner':v==='Y'?'bg-amber-400 shadow-inner':'bg-slate-900 hover:bg-slate-800'}"></button>`).join('')}
+          </div>
+          <button type="button" id="c4o-rst" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">↻ جولة جديدة</button>
+        </div>`;
+        box.querySelectorAll('.c4-cell').forEach(btn => btn.onclick = async () => {
+          if (myRole !== d.turn || d.winner) return;
+          const col = Number(btn.dataset.c);
+          let dropIdx = -1;
+          for (let r = 5; r >= 0; r--) {
+            if (!b[r * 7 + col]) { dropIdx = r * 7 + col; break; }
+          }
+          if (dropIdx === -1) return;
+          const next = [...b];
+          next[dropIdx] = myRole;
+          await fb.updateDoc(ref, { board: next, turn: myRole === 'R' ? 'Y' : 'R', winner: checkC4Win(next), ts: Date.now() });
+        });
+        document.getElementById('c4o-rst').onclick = async () => {
+          await fb.updateDoc(ref, { board: Array(42).fill(''), turn: 'R', winner: '', ts: Date.now() });
+        };
+      });
+      _cleanupGame = () => { if (_roomUnsub) { _roomUnsub(); _roomUnsub = null; } };
+    }
+
+    // ==================== FIREBASE REALTIME SUBSCRIPTIONS ====================
+    window.initArcadeRealtime = function() {
+      const fb = window._arcadeFb;
+      if (!fb) return;
+
+      const roomsCol = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_rooms');
+      fb.onSnapshot(roomsCol, snap => {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        _cachedRooms = rows;
+        renderRoomsList();
+      }, () => {
+        document.getElementById('mp-rooms-list').innerHTML = '<div class="text-rose-300 text-center py-4 col-span-full">تعذّر تحميل الغرف — تأكد من قواعد Firestore.</div>';
+      });
+
+      const scoresCol = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_scores');
+      fb.onSnapshot(scoresCol, snap => {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+        const box = document.getElementById('lb-list');
+        if (!rows.length) {
+          box.innerHTML = '<div class="text-slate-400 text-center py-3">مفيش نتائج مرفوعة لسه — كن أول واحد!</div>';
+          return;
+        }
+        box.innerHTML = rows.slice(0, 15).map((r, i) => `
+          <div class="p-2.5 rounded-xl bg-black/45 border border-white/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-6 h-6 rounded-lg ${i===0?'bg-amber-500 text-slate-950':i===1?'bg-slate-300 text-slate-950':i===2?'bg-amber-700 text-white':'bg-white/10 text-slate-200'} font-extrabold text-[11px] flex items-center justify-center shrink-0">${i+1}</span>
+              <span class="font-extrabold text-white truncate">${esc(r.player || 'لاعب')}</span>
+              <span class="text-[10px] text-cyan-300 truncate">• ${esc(r.game || '')}</span>
+            </div>
+            <span class="font-mono font-extrabold text-emerald-300 shrink-0">${Number(r.score || 0).toLocaleString()}</span>
+          </div>
+        `).join('');
+      }, () => {
+        document.getElementById('lb-list').innerHTML = '<div class="text-rose-300 text-center py-3">تعذّر تحميل لوحة الشرف.</div>';
+      });
+    };
+
+    async function pushScore(game, score) {
+      const fb = window._arcadeFb;
+      const st = document.getElementById('lb-status');
+      if (!fb) { st.textContent = '⚠ مفيش اتصال بـ Firebase.'; return; }
+      const s = Number(score || 0);
+      if (!game || s <= 0) { st.textContent = '⚠ مفيش نتيجة مسجلة فوق الصفر.'; return; }
+      try {
+        const player = getPlayerName();
+        const id = (game + '_' + player).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, '_').slice(0, 60);
+        await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'arcade_scores', id), {
+          game, player, score: s, ts: Date.now()
+        });
+        st.textContent = '✓ تم تسجيل ' + s + ' في ' + game + '!';
+        setTimeout(() => { st.textContent = ''; }, 3000);
+      } catch (e) {
+        st.textContent = '⚠ فشل الرفع — تأكد من قواعد Firestore.';
+      }
+    }
+    window.submitLocalBest = (game, val) => pushScore(game, val);
+    window.submitManualScore = () => pushScore((document.getElementById('lb-game').value || '').trim(), document.getElementById('lb-score').value);
+
+    // ==================== INDEXEDDB FOR OFFLINE CUSTOM HTML5 GAMES ====================
+    const H5_DB = 'abyss_html5_arcade_v1';
+    function openDb() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open(H5_DB, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('games')) req.result.createObjectStore('games', { keyPath: 'id' });
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function dbPut(item) {
+      const db = await openDb();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('games', 'readwrite');
+        tx.objectStore('games').put(item);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function dbDel(id) {
+      const db = await openDb();
+      return new Promise(res => {
+        const tx = db.transaction('games', 'readwrite');
+        tx.objectStore('games').delete(id);
+        tx.oncomplete = () => res();
+      });
+    }
+    async function dbAll() {
+      const db = await openDb();
+      return new Promise(res => {
+        const tx = db.transaction('games', 'readonly');
+        const r = tx.objectStore('games').getAll();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => res([]);
+      });
+    }
+    function setSt(m) { document.getElementById('h5-status').textContent = m || ''; }
+
+    async function renderCustomGames() {
+      const items = await dbAll();
+      items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const html = !items.length
+        ? '<div class="text-slate-400 text-center py-3 col-span-full">لسه ماضفتش ألعاب مخصصة.</div>'
+        : items.map(g => `<div class="p-3 rounded-2xl bg-black/45 border border-white/10 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-white truncate">${esc(g.name)}</div>
+            <div class="text-[10px] ${g.kind === 'file' ? 'text-emerald-300' : 'text-cyan-300'} font-bold">${g.kind === 'file' ? 'ملف محلي بدون نت ✓' : 'رابط خارجي 🌐'}</div>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" onclick="playCustomGame('${esc(g.id)}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">▶ العب</button>
+            <button type="button" onclick="deleteCustomGame('${esc(g.id)}')" class="px-2 py-1.5 rounded-xl bg-rose-600/35 hover:bg-rose-600/60 text-rose-100 text-[10px]">✕</button>
+          </div>
+        </div>`).join('');
+      document.getElementById('custom-h5-list').innerHTML = html;
+      const offBox = document.getElementById('offline-custom-list');
+      const localOnly = items.filter(g => g.kind === 'file');
+      offBox.innerHTML = !localOnly.length
+        ? '<div class="text-slate-400 text-center py-2 col-span-full text-[11px]">ارفع ملفات .html من تبويب "مكتبة ألعابي" وهتظهر هنا تشتغل أوفلاين.</div>'
+        : localOnly.map(g => `<div class="p-2.5 rounded-2xl bg-black/45 border border-white/10 flex items-center justify-between gap-2">
+          <span class="font-extrabold text-white truncate">${esc(g.name)}</span>
+          <button type="button" onclick="playCustomGame('${esc(g.id)}')" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">▶ العب</button>
+        </div>`).join('');
+    }
+
+    window.addCustomUrlGame = async function() {
+      const name = (document.getElementById('h5-name').value || '').trim();
+      const url = (document.getElementById('h5-url').value || '').trim();
+      if (!name || !/^https?:\/\//i.test(url)) { setSt('⚠ اكتب اسم اللعبة ورابط يبدأ بـ https://'); return; }
+      await dbPut({ id: 'h5_' + Date.now(), name, kind: 'url', url, ts: Date.now() });
+      document.getElementById('h5-name').value = '';
+      document.getElementById('h5-url').value = '';
+      setSt('✓ تم إضافة "' + name + '" بنجاح.');
+      renderCustomGames();
+    };
+    window.addCustomFileGame = async function(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      const htmlText = await f.text();
+      const name = (document.getElementById('h5-name').value || '').trim() || f.name.replace(/\.html?$/i, '');
+      await dbPut({ id: 'h5_' + Date.now(), name, kind: 'file', html: htmlText, ts: Date.now() });
+      document.getElementById('h5-name').value = '';
+      setSt('✓ تم حفظ "' + name + '" محليًا وتشغيلها بدون نت!');
+      renderCustomGames();
+    };
+    window.playCustomGame = async function(id) {
+      const g = (await dbAll()).find(x => x.id === id);
+      if (!g) return;
+      showStage(g.name, g.kind !== 'file');
+      const box = document.getElementById('stage-content');
+      if (g.kind === 'file') {
+        const blobUrl = URL.createObjectURL(new Blob([g.html], { type: 'text/html' }));
+        box.innerHTML = `<iframe src="${blobUrl}" class="w-full h-[480px] border-0 rounded-xl bg-black" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"></iframe>`;
+      } else {
+        box.innerHTML = `<iframe src="${esc(g.url)}" class="w-full h-[480px] border-0 rounded-xl bg-black" allow="fullscreen; gamepad; autoplay"></iframe>`;
+      }
+    };
+    window.deleteCustomGame = async function(id) { await dbDel(id); renderCustomGames(); };
+
+    // ==================== BUILT-IN OFFLINE GAMES ====================
+    window.openBuiltin = function(kind) {
+      const box = document.getElementById('stage-content');
+      if (kind === '2048') {
+        showStage('🔢 2048', false);
+        let grid = Array.from({ length: 4 }, () => [0,0,0,0]), sc = 0;
+        let best = Number(localStorage.getItem('abyss_2048_best') || 0);
+        const addTile = () => {
+          const empty = [];
+          for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!grid[r][c]) empty.push([r, c]);
+          if (empty.length) {
+            const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+            grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+          }
+        };
+        const slide = row => {
+          const arr = row.filter(Boolean);
+          for (let i = 0; i < arr.length - 1; i++) if (arr[i] === arr[i+1]) { arr[i] *= 2; sc += arr[i]; arr[i+1] = 0; }
+          const out = arr.filter(Boolean);
+          while (out.length < 4) out.push(0);
+          return out;
+        };
+        const colors = { 0:'bg-white/5 text-transparent', 2:'bg-slate-700 text-white', 4:'bg-sky-800 text-white', 8:'bg-amber-600 text-white', 16:'bg-orange-600 text-white', 32:'bg-rose-600 text-white', 64:'bg-red-600 text-white', 128:'bg-yellow-500 text-slate-950', 256:'bg-emerald-500 text-slate-950', 512:'bg-cyan-400 text-slate-950', 1024:'bg-fuchsia-500 text-white', 2048:'bg-violet-500 text-white' };
+        const draw = () => {
+          if (sc > best) { best = sc; localStorage.setItem('abyss_2048_best', String(best)); }
+          box.innerHTML = `<div class="space-y-3 text-center">
+            <div class="flex justify-center gap-4 text-xs font-extrabold"><span class="text-emerald-300">النقاط: ${sc}</span><span class="text-amber-300">الأعلى: ${best}</span></div>
+            <div class="grid grid-cols-4 gap-2 w-64 mx-auto bg-slate-900 p-2 rounded-2xl">${grid.flat().map(v => `<div class="h-14 rounded-xl flex items-center justify-center font-extrabold text-lg ${colors[v] || 'bg-emerald-400 text-slate-950'}">${v}</div>`).join('')}</div>
+            <div class="grid grid-cols-3 gap-1 w-40 mx-auto text-xs font-bold">
+              <div></div><button type="button" id="g2-u" class="py-2 rounded-xl bg-white/15">▲</button><div></div>
+              <button type="button" id="g2-r" class="py-2 rounded-xl bg-white/15">▶</button><button type="button" id="g2-d" class="py-2 rounded-xl bg-white/15">▼</button><button type="button" id="g2-l" class="py-2 rounded-xl bg-white/15">◀</button>
+            </div>
+          </div>`;
+          const bind = (id, dir) => { const el = document.getElementById(id); if (el) el.onclick = () => move(dir); };
+          bind('g2-u','u'); bind('g2-d','d'); bind('g2-l','l'); bind('g2-r','r');
+        };
+        const move = dir => {
+          const prev = JSON.stringify(grid);
+          if (dir === 'l') grid = grid.map(r => slide(r));
+          if (dir === 'r') grid = grid.map(r => slide([...r].reverse()).reverse());
+          if (dir === 'u') for (let c = 0; c < 4; c++) { const col = slide([grid[0][c], grid[1][c], grid[2][c], grid[3][c]]); for (let r = 0; r < 4; r++) grid[r][c] = col[r]; }
+          if (dir === 'd') for (let c = 0; c < 4; c++) { const col = slide([grid[3][c], grid[2][c], grid[1][c], grid[0][c]]).reverse(); for (let r = 0; r < 4; r++) grid[r][c] = col[r]; }
+          if (JSON.stringify(grid) !== prev) { addTile(); draw(); }
+        };
+        const onKey = e => {
+          if (e.key === 'ArrowUp') { e.preventDefault(); move('u'); }
+          if (e.key === 'ArrowDown') { e.preventDefault(); move('d'); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); move('l'); }
+          if (e.key === 'ArrowRight') { e.preventDefault(); move('r'); }
+        };
+        window.addEventListener('keydown', onKey);
+        _cleanupGame = () => window.removeEventListener('keydown', onKey);
+        addTile(); addTile(); draw();
+      } else if (kind === 'snake') {
+        showStage('🐍 ثعبان نيون', false);
+        const N = 16, SZ = 18;
+        box.innerHTML = `<div class="space-y-2 text-center">
+          <div class="text-xs font-extrabold text-emerald-300">النقاط: <span id="sn-score">0</span> • الأعلى: <span id="sn-best">${localStorage.getItem('abyss_snake_best') || 0}</span></div>
+          <canvas id="sn-cv" width="${N*SZ}" height="${N*SZ}" class="rounded-xl bg-slate-950 border border-emerald-400/40 mx-auto"></canvas>
+          <div class="grid grid-cols-3 gap-1 w-40 mx-auto text-xs font-bold">
+            <div></div><button type="button" id="sn-u" class="py-2 rounded-xl bg-white/15">▲</button><div></div>
+            <button type="button" id="sn-r" class="py-2 rounded-xl bg-white/15">▶</button><button type="button" id="sn-d" class="py-2 rounded-xl bg-white/15">▼</button><button type="button" id="sn-l" class="py-2 rounded-xl bg-white/15">◀</button>
+          </div>
+        </div>`;
+        const ctx = document.getElementById('sn-cv').getContext('2d');
+        let snake = [{x:8,y:8}], dir = {x:1,y:0}, food = {x:12,y:8}, score = 0;
+        const setDir = (x,y) => { if (x !== -dir.x || y !== -dir.y) dir = {x,y}; };
+        document.getElementById('sn-u').onclick = () => setDir(0,-1);
+        document.getElementById('sn-d').onclick = () => setDir(0,1);
+        document.getElementById('sn-l').onclick = () => setDir(-1,0);
+        document.getElementById('sn-r').onclick = () => setDir(1,0);
+        const onKey = e => {
+          if (e.key==='ArrowUp') { e.preventDefault(); setDir(0,-1); }
+          if (e.key==='ArrowDown') { e.preventDefault(); setDir(0,1); }
+          if (e.key==='ArrowLeft') { e.preventDefault(); setDir(-1,0); }
+          if (e.key==='ArrowRight') { e.preventDefault(); setDir(1,0); }
+        };
+        window.addEventListener('keydown', onKey);
+        const timer = setInterval(() => {
+          const head = { x: (snake[0].x + dir.x + N) % N, y: (snake[0].y + dir.y + N) % N };
+          if (snake.some(s => s.x === head.x && s.y === head.y)) { snake = [{x:8,y:8}]; score = 0; }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            score++;
+            const b = Math.max(score, Number(localStorage.getItem('abyss_snake_best') || 0));
+            localStorage.setItem('abyss_snake_best', String(b));
+            document.getElementById('sn-score').textContent = String(score);
+            document.getElementById('sn-best').textContent = String(b);
+            food = { x: Math.floor(Math.random()*N), y: Math.floor(Math.random()*N) };
+          } else snake.pop();
+          ctx.fillStyle = '#020617'; ctx.fillRect(0,0,N*SZ,N*SZ);
+          ctx.fillStyle = '#f43f5e'; ctx.fillRect(food.x*SZ+2, food.y*SZ+2, SZ-4, SZ-4);
+          snake.forEach((s,i) => { ctx.fillStyle = i===0 ? '#34d399' : '#0ea5e9'; ctx.fillRect(s.x*SZ+1, s.y*SZ+1, SZ-2, SZ-2); });
+        }, 135);
+        _cleanupGame = () => { clearInterval(timer); window.removeEventListener('keydown', onKey); };
+      } else if (kind === 'xo' || kind === 'xo_ai') {
+        const vsAi = kind === 'xo_ai';
+        showStage(vsAi ? '🤖 X / O ضد الكمبيوتر' : '👥 X / O (لاعبين محلي)', false);
+        let b = Array(9).fill(''), turn = 'X', msg = vsAi ? 'دورك (X)' : 'دور X';
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const check = arr => {
+          for (const [a,c,d] of wins) if (arr[a] && arr[a]===arr[c] && arr[a]===arr[d]) return arr[a];
+          return arr.every(Boolean) ? 'draw' : '';
+        };
+        const aiPick = () => {
+          const empty = b.map((v,i) => v ? -1 : i).filter(i => i >= 0);
+          for (const sym of ['O', 'X']) {
+            for (const i of empty) {
+              const t = [...b]; t[i] = sym;
+              if (check(t) === sym) return i;
+            }
+          }
+          if (empty.includes(4)) return 4;
+          return empty[Math.floor(Math.random() * empty.length)];
+        };
+        const draw = () => {
+          box.innerHTML = `<div class="space-y-3 text-center">
+            <div class="text-sm font-extrabold text-amber-300">${msg}</div>
+            <div class="grid grid-cols-3 gap-2 w-60 mx-auto">${b.map((v,i) => `<button type="button" data-i="${i}" class="xo-cell h-20 rounded-2xl bg-white/10 hover:bg-white/20 text-3xl font-extrabold ${v==='X'?'text-cyan-300':'text-rose-300'}">${v}</button>`).join('')}</div>
+            <button type="button" id="xo-rst" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">↻ جولة جديدة</button>
+          </div>`;
+          box.querySelectorAll('.xo-cell').forEach(btn => btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            if (b[i] || check(b) || (vsAi && turn !== 'X')) return;
+            b[i] = turn;
+            let w = check(b);
+            if (w) { msg = w === 'draw' ? 'تعادل!' : 'فاز ' + w + ' 🎉'; return draw(); }
+            if (vsAi) {
+              const pick = aiPick();
+              if (pick !== undefined) b[pick] = 'O';
+              w = check(b);
+              msg = w === 'draw' ? 'تعادل!' : w ? 'فاز ' + w + (w === 'X' ? ' 🎉' : ' 🤖') : 'دورك (X)';
+            } else {
+              turn = turn === 'X' ? 'O' : 'X';
+              msg = 'دور ' + turn;
+            }
+            draw();
+          });
+          document.getElementById('xo-rst').onclick = () => { b = Array(9).fill(''); turn = 'X'; msg = vsAi ? 'دورك (X)' : 'دور X'; draw(); };
+        };
+        draw();
+      } else if (kind === 'c4_local') {
+        showStage('🔴🟡 أربعة في صف (محلي)', false);
+        let b = Array(42).fill(''), turn = 'R', w = '';
+        const draw = () => {
+          const msg = w === 'draw' ? 'تعادل!' : w ? `فاز ${w === 'R' ? 'الأحمر 🔴' : 'الأصفر 🟡'} 🎉` : `دور ${turn === 'R' ? 'الأحمر 🔴' : 'الأصفر 🟡'}`;
+          box.innerHTML = `<div class="space-y-3 text-center">
+            <div class="text-sm font-extrabold text-amber-300">${msg}</div>
+            <div class="grid grid-cols-7 gap-1.5 bg-blue-950/90 p-2 rounded-2xl border border-blue-400/30 mx-auto max-w-[320px]">
+              ${b.map((v, i) => `<button type="button" data-c="${i % 7}" class="c4l-cell w-9 h-9 rounded-full transition ${v==='R'?'bg-rose-500':v==='Y'?'bg-amber-400':'bg-slate-900 hover:bg-slate-800'}"></button>`).join('')}
+            </div>
+            <button type="button" id="c4l-rst" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">↻ جولة جديدة</button>
+          </div>`;
+          box.querySelectorAll('.c4l-cell').forEach(btn => btn.onclick = () => {
+            if (w) return;
+            const col = Number(btn.dataset.c);
+            let drop = -1;
+            for (let r = 5; r >= 0; r--) if (!b[r*7+col]) { drop = r*7+col; break; }
+            if (drop === -1) return;
+            b[drop] = turn;
+            w = checkC4Win(b);
+            if (!w) turn = turn === 'R' ? 'Y' : 'R';
+            draw();
+          });
+          document.getElementById('c4l-rst').onclick = () => { b = Array(42).fill(''); turn = 'R'; w = ''; draw(); };
+        };
+        draw();
+      }
+    };
+
+    renderCustomGames();
+  </script>
+</body>
+</html>

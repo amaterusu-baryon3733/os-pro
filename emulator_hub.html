@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎮 مركز المحاكيات والألعاب المستقل — Abyss Arcade Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      background: radial-gradient(circle at top, #0f172a 0%, #060913 55%, #020308 100%);
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tab-active {
+      background: linear-gradient(90deg, rgba(16,185,129,.35), rgba(14,165,233,.35));
+      border-color: rgba(52,211,153,.7);
+      color: #fff;
+    }
+  </style>
+
+<!-- OLED Midnight Polish -->
+<style id="abyss-oled-polish">
+  :root { color-scheme: dark; }
+  html, body {
+    background-color: #030407 !important;
+    color: #e4e4e7 !important;
+  }
+  .glass, .surface {
+    background: rgba(8, 10, 14, 0.86) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  .d4-icon {
+    background: rgba(8, 9, 13, 0.72) !important;
+    border-color: rgba(255, 255, 255, 0.07) !important;
+  }
+  .d4-icon:hover {
+    background: rgba(16, 18, 25, 0.92) !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+  }
+  .d4-win {
+    background: rgba(6, 7, 10, 0.98) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  .d4-win-hdr {
+    background: rgba(11, 13, 18, 0.98) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  #d4-topbar, #d4-taskbar {
+    background: rgba(4, 5, 8, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  /* Sleek minimal scrollbars */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+</style>
+
+</head>
+<body class="p-3 sm:p-5">
+  <div class="max-w-5xl mx-auto space-y-4">
+    <!-- Header -->
+    <header class="glass rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold text-white">🎮 مركز المحاكيات والألعاب المستقل</h1>
+        <p class="text-xs text-emerald-200/85 mt-0.5">قسم عام محمي من الحذف + قسم خاص بيك + ملفات حفظ وإنجاز لكل لاعب لوحده + Chrono Divide + Windows قديم</p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 bg-black/45 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs">
+          <span class="text-slate-400">اللاعب:</span>
+          <input id="player-id-input" type="text" maxlength="24" placeholder="اسمك" class="w-24 bg-transparent text-emerald-300 font-bold focus:outline-none" />
+          <button type="button" onclick="savePlayerProfile()" class="px-2 py-0.5 rounded bg-emerald-600/70 hover:bg-emerald-500 text-white text-[10px] font-bold">حفظ</button>
+        </div>
+        <a href="android_launcher.html" class="px-3 py-2 rounded-xl bg-violet-600/80 hover:bg-violet-500 text-xs font-extrabold text-white">📱 اللانشر</a>
+        <a href="html5_arcade.html" class="px-3 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-xs font-extrabold text-white">🕹 الصالة</a>
+        <a href="block_blast.html" class="px-3 py-2 rounded-xl bg-cyan-600/80 hover:bg-cyan-500 text-xs font-extrabold text-white">🧩 بلوك بلاست</a>
+        <a href="index.html" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-100">↩ العودة للتطبيق</a>
+      </div>
+    </header>
+
+    <div class="max-w-5xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/10 text-[10.5px] text-slate-300 text-center" dir="rtl">📊 <b>معدل الفريمات المتوقع على الموبايل:</b> ألعاب 2D (`NES/SNES/GBA/Sega`) = <b>60 fps</b> • `PS1` = <b>20–45 fps</b> ويب (أو <b>60 fps</b> في DuckStation) • `PSP` = <b>5–18 fps</b> ويب (أو <b>30–60 fps</b> في PPSSPP) — <i>ملفات 3GB+ تتطلب تطبيق PPSSPP الأصلي لأنها تفوق رام المتصفح.</i></div>
+    <div id="emu-perf-banner" class="max-w-5xl mx-auto mb-3 px-3 py-2.5 rounded-2xl border text-[11px] font-bold flex flex-wrap items-center justify-between gap-2" dir="rtl">
+      <div id="emu-perf-text">جاري فحص دعم Multi-Thread...</div>
+      <div class="flex flex-wrap gap-1.5 text-[10px]">
+        <a href="dark_os.html" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-emerald-100">Dark OS</a>
+        <a href="intent://#Intent;package=org.ppsspp.ppsspp;end" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-100">PPSSPP (60fps)</a>
+        <a href="intent://#Intent;package=com.github.stenzek.duckstation;end" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/35 text-indigo-100">DuckStation PS1</a>
+        <a href="intent://#Intent;package=org.mupen64plusae.v3.fzurita;end" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/35 text-purple-100">M64Plus N64</a>
+      </div>
+    </div>
+    <script>
+      (function() {
+        const b = document.getElementById('emu-perf-banner');
+        const t = document.getElementById('emu-perf-text');
+        if (!b || !t) return;
+        if (window.crossOriginIsolated) {
+          b.className += ' bg-emerald-500/15 border-emerald-400/40 text-emerald-100';
+          t.textContent = '✓ Multi-Thread (SharedArrayBuffer) مفعّل — أداء ممتاز لكل المحاكيات.';
+        } else {
+          b.className += ' bg-amber-500/15 border-amber-400/40 text-amber-100';
+          t.textContent = '⚠ GitHub Pages بدون COOP/COEP: NES / SNES / GBA / GB / Sega شغالة 60fps ممتاز، أما PSP / PS1 / N64 فالأفضل فتحها بالتطبيق الأصلي بالجنب (60fps حقيقية).';
+        }
+      })();
+    </script>
+
+
+    <!-- Player Achievement Summary (Per-User Local Only) -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+      <div class="glass rounded-2xl p-3">
+        <div class="text-[10px] text-slate-400">اللاعب الحالي</div>
+        <div id="stat-player" class="text-sm font-extrabold text-emerald-300 truncate mt-0.5">—</div>
+      </div>
+      <div class="glass rounded-2xl p-3">
+        <div class="text-[10px] text-slate-400">مرات اللعب (إنجازك فقط)</div>
+        <div id="stat-plays" class="text-sm font-extrabold text-cyan-300 mt-0.5">0</div>
+      </div>
+      <div class="glass rounded-2xl p-3">
+        <div class="text-[10px] text-slate-400">ملفات الحفظ الخاصة بك</div>
+        <div id="stat-saves" class="text-sm font-extrabold text-amber-300 mt-0.5">0</div>
+      </div>
+      <div class="glass rounded-2xl p-3">
+        <div class="text-[10px] text-slate-400">ألعاب محمّلة محليًا</div>
+        <div id="stat-cached" class="text-sm font-extrabold text-fuchsia-300 mt-0.5">0</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex flex-wrap gap-2 text-xs font-extrabold">
+      <button type="button" data-tab="public" onclick="switchTab('public')" class="tab-btn tab-active px-3.5 py-2 rounded-2xl border border-white/15 bg-black/40">🌍 قسم عام (للجميع بدون حذف)</button>
+      <button type="button" data-tab="private" onclick="switchTab('private')" class="tab-btn px-3.5 py-2 rounded-2xl border border-white/15 bg-black/40">🔒 قسم خاص (ليك لوحدك)</button>
+      <button type="button" data-tab="saves" onclick="switchTab('saves')" class="tab-btn px-3.5 py-2 rounded-2xl border border-white/15 bg-black/40">💾 ملفات الحفظ والإنجاز</button>
+      <button type="button" data-tab="multiplayer" onclick="switchTab('multiplayer')" class="tab-btn px-3.5 py-2 rounded-2xl border border-white/15 bg-black/40">⚔️ أونلاين و Chrono Divide</button>
+      <button type="button" data-tab="os" onclick="switchTab('os')" class="tab-btn px-3.5 py-2 rounded-2xl border border-white/15 bg-black/40">🖥 Windows قديم وأندرويد</button>
+    </nav>
+
+    <!-- Shared System Selector & Status -->
+    <section class="glass rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <label class="flex items-center gap-2 font-bold text-slate-200">
+        <span>اختر الجهاز / المحاكي (17 نظام):</span>
+        <select id="emu-core-select" class="bg-slate-950 border border-emerald-400/40 rounded-xl px-2.5 py-1.5 text-white text-xs">
+          <option value="nes">NES (عائلة نينتندو)</option>
+          <option value="snes">SNES (سوبر نينتندو)</option>
+          <option value="gb">GB / GBC (جيم بوي)</option>
+          <option value="gba">GBA (جيم بوي أدفانس)</option>
+          <option value="nds">NDS (نينتندو DS)</option>
+          <option value="n64">N64 (نينتندو 64)</option>
+          <option value="vb">Virtual Boy (نينتندو)</option>
+          <option value="segaMD">Sega Genesis / Mega Drive</option>
+          <option value="segaMS">Sega Master System</option>
+          <option value="segaGG">Sega Game Gear</option>
+          <option value="sega32x">Sega 32X</option>
+          <option value="segaCD">Sega CD</option>
+          <option value="segaSaturn">Sega Saturn</option>
+          <option value="psx" selected>⭐ PS1 / PSX (بلايستيشن 1 — الأهم)</option>
+          <option value="psp">⭐ PSP (بلايستيشن بورتابل — الأهم)</option>
+          <option value="atari2600">Atari 2600</option>
+          <option value="atari7800">Atari 7800</option>
+          <option value="lynx">Atari Lynx</option>
+          <option value="pce">PC Engine / TurboGrafx-16</option>
+          <option value="fbneo">Arcade / FBNeo (CPS1/2/3 + Neo Geo)</option>
+          <option value="mame2003_plus">MAME 2003 Plus (أركيد كلاسيكي)</option>
+          <option value="neogeo">Neo Geo</option>
+          <option value="dos">DOSBox (ألعاب DOS)</option>
+        </select>
+        <select id="emu-ram-select" title="تخصيص حد الكاش والذاكرة للمحاكي" class="bg-slate-950 border border-sky-400/40 rounded-xl px-2.5 py-1.5 text-sky-200 text-xs font-bold">
+          <option value="256">RAM/Cache: 256 MB</option>
+          <option value="512">RAM/Cache: 512 MB</option>
+          <option value="768">RAM/Cache: 768 MB</option>
+          <option value="1024" selected>RAM/Cache: 1 GB (أقصى أداء)</option>
+        </select>
+      </label>
+      <div id="hub-status" class="text-[11px] font-bold text-amber-200 hidden"></div>
+    </section>
+
+    <!-- TAB: PUBLIC -->
+    <section id="tab-public" class="tab-panel glass rounded-3xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">🌍 مكتبة الألعاب العامة (محمية — محدش يقدر يحذف أي لعبة)</h2>
+          <p class="text-[11px] text-slate-300">الألعاب هنا بتظهر لكل اللاعبين. أول ما تشغّل لعبة بتتحمل مرة واحدة بس وتتحفظ في جهازك، وتقدمك وإنجازك بيتحفظ ليك لوحدك.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="px-3 py-2 rounded-xl bg-gradient-to-r from-emerald-600/80 to-sky-600/80 hover:from-emerald-500 hover:to-sky-500 text-white text-xs font-extrabold cursor-pointer">
+            ☁️ إضافة لعبة للقسم العام
+            <input type="file" id="pub-rom-input" class="hidden" onchange="uploadPublicRom(event)" />
+          </label>
+          <button type="button" onclick="subscribePublicRoms(true)" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">↻ تحديث</button>
+        </div>
+      </div>
+      <div id="public-roms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="text-slate-400 text-center py-4 col-span-full">جاري الاتصال بمكتبة السحابة العامة...</div>
+      </div>
+    </section>
+
+    <!-- TAB: PRIVATE -->
+    <section id="tab-private" class="tab-panel hidden glass rounded-3xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">🔒 مكتبتك الخاصة (على جهازك فقط — لا تظهر لأحد)</h2>
+          <p class="text-[11px] text-slate-300">أي لعبة تضيفها هنا بتتحفظ في متصفحك (IndexedDB) ومش بتترفع على السحابة ولا بتظهر لأي لاعب تاني.</p>
+        </div>
+        <label class="px-3 py-2 rounded-xl bg-gradient-to-r from-violet-600/80 to-fuchsia-600/80 hover:from-violet-500 hover:to-fuchsia-500 text-white text-xs font-extrabold cursor-pointer">
+          ➕ إضافة لعبة خاصة على جهازي
+          <input type="file" id="priv-rom-input" class="hidden" onchange="addPrivateRom(event)" />
+        </label>
+      </div>
+      <div id="private-roms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="text-slate-400 text-center py-4 col-span-full">لسه ماضفتش ألعاب خاصة.</div>
+      </div>
+    </section>
+
+    <!-- TAB: SAVES & ACHIEVEMENTS -->
+    <section id="tab-saves" class="tab-panel hidden glass rounded-3xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">💾 ملفات الحفظ والإنجازات الخاصة باللاعب (<span id="saves-player-label" class="text-emerald-300">—</span>)</h2>
+          <p class="text-[11px] text-slate-300">حفظك وإنجازاتك مرتبطة باسم اللاعب بتاعك على جهازك فقط — تقدر تصدّر ملف حفظ (`.state` / `.sav`) أو تستورده في أي وقت.</p>
+        </div>
+        <label class="px-3 py-2 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer">
+          📥 استيراد ملف حفظ (.sav / .state)
+          <input type="file" class="hidden" onchange="importSaveFile(event)" />
+        </label>
+      </div>
+      <div id="saves-list" class="space-y-2 text-xs">
+        <div class="text-slate-400 text-center py-4">لا توجد ملفات حفظ بعد لهذا اللاعب.</div>
+      </div>
+    </section>
+
+    <!-- TAB: MULTIPLAYER & CHRONO DIVIDE -->
+    <section id="tab-multiplayer" class="tab-panel hidden glass rounded-3xl p-4 space-y-4">
+      <div class="rounded-2xl p-4 bg-gradient-to-br from-rose-950/60 to-slate-900 border border-rose-400/35 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-rose-200">⚔️ Chrono Divide — Red Alert 2 أونلاين في المتصفح</h2>
+            <p class="text-[11px] text-slate-300">لعبة أونلاين متعددة اللاعبين (1v1 / 2v2 / Ladder / إعادات). الأفضل على Chrome أو Edge أو Safari (المطورين ينصحون بتجنب Firefox للأداء).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="https://game.chronodivide.com/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">🚀 فتح اللعبة الآن</a>
+            <button type="button" onclick="toggleExternalFrame('https://game.chronodivide.com/', 'Chrono Divide')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">🪟 فتح جوه الصفحة</button>
+          </div>
+        </div>
+        <div class="text-[10px] text-amber-200/90">ملاحظة: لا يمكن تحميل أو نسخ ملفات لعبة تجارية داخل ملف HTML؛ التشغيل بيتم مباشرة عبر الموقع الرسمي لـ Chrono Divide.</div>
+      </div>
+
+      <div class="rounded-2xl p-4 bg-black/40 border border-sky-400/30 space-y-2 text-xs">
+        <h3 class="font-extrabold text-sky-200">🌐 EmulatorJS Netplay (لعب جماعي لألعاب Retro)</h3>
+        <p class="text-[11px] text-slate-300">لتفعيل اللعب الجماعي عبر الإنترنت داخل EmulatorJS، لازم سيرفر Netplay مستقل (`EmulatorJS-Netplay`). لو عندك رابط سيرفر، حطه هنا:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="netplay-server-input" type="text" placeholder="مثال: https://my-netplay.example.com" class="bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white text-xs" dir="ltr" />
+          <input id="netplay-room-id" type="number" placeholder="Game ID رقمي فريد (مثال: 101)" class="bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-white text-xs" dir="ltr" />
+        </div>
+        <button type="button" onclick="saveNetplayConfig()" class="px-3 py-1.5 rounded-xl bg-sky-600/80 hover:bg-sky-500 text-white text-xs font-bold">حفظ إعدادات Netplay</button>
+      </div>
+    </section>
+
+    <!-- TAB: OLD WINDOWS & ANDROID -->
+    <section id="tab-os" class="tab-panel hidden glass rounded-3xl p-4 space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-2xl p-4 bg-black/45 border border-cyan-400/35 space-y-2">
+          <h3 class="font-extrabold text-cyan-200">🪟 محاكي Windows 95 / 98 / KolibriOS (v86)</h3>
+          <p class="text-[11px] text-slate-300">بيشغّل أنظمة قديمة فعلية جوه المتصفح عبر WebAssembly (v86).</p>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://copy.sh/v86/?profile=windows95" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold">تشغيل Windows 95</a>
+            <a href="https://copy.sh/v86/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-100 font-bold">كل الأنظمة (v86)</a>
+          </div>
+        </div>
+        <div class="rounded-2xl p-4 bg-black/45 border border-amber-400/35 space-y-2">
+          <h3 class="font-extrabold text-amber-200">ℹ️ بخصوص Windows 7</h3>
+          <p class="text-[11px] text-slate-300">Windows 7 تقيل جدًا على متصفح عادي أو موبايل (يحتاج جيجات من الرام + KVM/VM). مفيش محاكي HTML ثابت يقدر يشغله بسلاسة بدون سيرفر سحابي مدفوع (Cloud VM).</p>
+        </div>
+        <div class="rounded-2xl p-4 bg-black/45 border border-emerald-400/35 space-y-2 sm:col-span-2">
+          <h3 class="font-extrabold text-emerald-200">🤖 محاكي Android (ملفات APK صغيرة)</h3>
+          <p class="text-[11px] text-slate-300">محاكاة Android APK محليًا جوه ملف HTML ثابت غير ممكنة تقنيًا لأنها بتحتاج نواة Linux وARM/x86 VM. لتجربة APK صغير على الويب تقدر تستخدم خدمات سحابية جاهزة زي <b>Appetize.io</b> (بفترة تجريبية) أو محاكي محلي على جهازك زي <b>Waydroid / BlueStacks / Android Studio Emulator</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Emulator / External Frame Stage -->
+    <section class="glass rounded-3xl p-3 space-y-2">
+      <div class="flex items-center justify-between text-xs px-1">
+        <span id="stage-title" class="font-extrabold text-slate-200">🎮 شاشة التشغيل</span>
+        <button type="button" onclick="stopStage()" class="px-2.5 py-1 rounded-lg bg-rose-600/35 hover:bg-rose-600/60 text-rose-100 text-[10.5px] font-bold">■ إيقاف</button>
+      </div>
+      <div id="stage-wrap" class="w-full h-[380px] sm:h-[480px] rounded-2xl bg-black border border-white/15 overflow-hidden flex items-center justify-center text-slate-400 text-xs font-bold">
+        <div id="emu-game-container" class="w-full h-full flex items-center justify-center">اختر لعبة من القسم العام أو الخاص أو Chrono Divide لتبدأ اللعب.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase Module -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyApyMGavwxDkAusArdpCxTm5gpSI6Utu4w",
+      authDomain: "nnnnnn-91740.firebaseapp.com",
+      projectId: "nnnnnn-91740",
+      storageBucket: "nnnnnn-91740.firebasestorage.app",
+      messagingSenderId: "871635991291",
+      appId: "1:871635991291:web:7e0e1d864264f986051c6f"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      window._hubFb = { db, appId: 'abyssal-void-chat', collection, doc, setDoc, onSnapshot };
+      if (typeof window.subscribePublicRoms === 'function') window.subscribePublicRoms(false);
+    } catch (e) {
+      console.warn('Firebase init error:', e);
+    }
+  </script>
+
+  <script>
+    // ==================== CLOUD DEFAULTS (same as main app, read/upload only — NO DELETE) ====================
+    const DEFAULT_CL_NAME = 'eoey7l74';
+    const DEFAULT_CL_PRESET = 'Abyss_upload';
+    const DEFAULT_SB_URL = 'https://rkzgmeznjowqumtmaahm.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable_pLawBtI5KfDvrK_6W2QZKg_JAjPTmSb';
+    const DEFAULT_SB_BUCKET = 'media';
+
+    function getCloudCfg() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('abyssal_cloud_hub_v1') || '{}') || {}; } catch (e) {}
+      return {
+        clName: saved.clName || DEFAULT_CL_NAME,
+        clPreset: saved.clPreset || DEFAULT_CL_PRESET,
+        sbUrl: saved.sbUrl || DEFAULT_SB_URL,
+        sbKey: saved.sbKey || DEFAULT_SB_KEY,
+        sbBucket: saved.sbBucket || DEFAULT_SB_BUCKET,
+        r2Worker: saved.r2Worker || ''
+      };
+    }
+
+    async function uploadFileToCloud(file, onProgress) {
+      const c = getCloudCfg();
+      const safeName = `${Date.now()}_${(file.name || 'rom').replace(/[^a-zA-Z0-9_.-]/g, '_')}`;
+      // 1. Cloudinary
+      if (c.clName && c.clPreset) {
+        try {
+          if (onProgress) onProgress('Cloudinary • جاري الرفع...');
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('upload_preset', c.clPreset);
+          const r = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(c.clName)}/auto/upload`, { method: 'POST', body: fd });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && j.secure_url) return j.secure_url;
+          }
+        } catch (e) {}
+      }
+      // 2. Supabase (<= 50MB)
+      if (c.sbUrl && c.sbKey && c.sbBucket && (file.size || 0) <= 50 * 1048576) {
+        try {
+          if (onProgress) onProgress('Supabase • جاري الرفع...');
+          const objPath = `roms/${safeName}`;
+          const r = await fetch(`${c.sbUrl}/storage/v1/object/${encodeURIComponent(c.sbBucket)}/${objPath}`, {
+            method: 'POST',
+            headers: { 'apikey': c.sbKey, 'Authorization': 'Bearer ' + c.sbKey, 'Content-Type': file.type || 'application/octet-stream' },
+            body: file
+          });
+          if (r.ok) return `${c.sbUrl}/storage/v1/object/public/${encodeURIComponent(c.sbBucket)}/${objPath}`;
+        } catch (e) {}
+      }
+      // 3. R2 Worker
+      if (c.r2Worker) {
+        try {
+          if (onProgress) onProgress('Cloudflare Worker • جاري الرفع...');
+          const r = await fetch(c.r2Worker, {
+            method: 'PUT',
+            headers: { 'X-File-Name': safeName, 'Content-Type': file.type || 'application/octet-stream' },
+            body: file
+          });
+          if (r.ok) {
+            const j = await r.json().catch(() => ({}));
+            if (j && j.url) return j.url;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    // ==================== INDEXEDDB: CACHE, PRIVATE ROMS, PER-USER SAVES ====================
+    const DB_NAME = 'abyss_emu_hub_v2';
+    function openHubDb() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('rom_cache')) db.createObjectStore('rom_cache', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('private_roms')) db.createObjectStore('private_roms', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('user_saves')) db.createObjectStore('user_saves', { keyPath: 'key' });
+        };
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
+      });
+    }
+    async function idbGet(store, key) {
+      const db = await openHubDb();
+      return new Promise(res => {
+        const tx = db.transaction(store, 'readonly');
+        const r = tx.objectStore(store).get(key);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      });
+    }
+    async function idbPut(store, val) {
+      const db = await openHubDb();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).put(val);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbDelete(store, key) {
+      const db = await openHubDb();
+      return new Promise(res => {
+        const tx = db.transaction(store, 'readwrite');
+        tx.objectStore(store).delete(key);
+        tx.oncomplete = () => res();
+      });
+    }
+    async function idbAll(store) {
+      const db = await openHubDb();
+      return new Promise(res => {
+        const tx = db.transaction(store, 'readonly');
+        const r = tx.objectStore(store).getAll();
+        r.onsuccess = () => res(r.result || []);
+        r.onerror = () => res([]);
+      });
+    }
+
+    // ==================== PLAYER PROFILE & PER-USER ACHIEVEMENTS ====================
+    function getPlayerId() {
+      let id = localStorage.getItem('abyss_emu_player_id') || '';
+      if (!id) {
+        id = 'لاعب_' + Math.floor(1000 + Math.random() * 9000);
+        localStorage.setItem('abyss_emu_player_id', id);
+      }
+      return id;
+    }
+    function getAchKey(playerId) { return 'abyss_emu_ach_' + playerId; }
+    function getPlayerAch() {
+      const pid = getPlayerId();
+      try { return JSON.parse(localStorage.getItem(getAchKey(pid)) || '{"plays":0,"games":{}}'); } catch (e) { return { plays: 0, games: {} }; }
+    }
+    function bumpPlayerPlay(gameName) {
+      const pid = getPlayerId();
+      const a = getPlayerAch();
+      a.plays = (a.plays || 0) + 1;
+      a.games = a.games || {};
+      a.games[gameName] = (a.games[gameName] || 0) + 1;
+      a.lastPlayed = Date.now();
+      localStorage.setItem(getAchKey(pid), JSON.stringify(a));
+      refreshStats();
+    }
+    window.savePlayerProfile = function() {
+      const v = (document.getElementById('player-id-input').value || '').trim();
+      if (!v) return;
+      localStorage.setItem('abyss_emu_player_id', v);
+      setStatus('✓ تم تبديل ملف اللاعب إلى: ' + v + ' (إنجازاتك وملفات حفظك خاصة بيك).');
+      refreshStats();
+      renderSavesUI();
+    };
+    async function refreshStats() {
+      const pid = getPlayerId();
+      const a = getPlayerAch();
+      const cache = await idbAll('rom_cache');
+      const saves = (await idbAll('user_saves')).filter(s => s.playerId === pid);
+      document.getElementById('player-id-input').value = pid;
+      document.getElementById('stat-player').textContent = pid;
+      document.getElementById('saves-player-label').textContent = pid;
+      document.getElementById('stat-plays').textContent = String(a.plays || 0);
+      document.getElementById('stat-saves').textContent = String(saves.length);
+      document.getElementById('stat-cached').textContent = String(cache.length);
+    }
+
+    // ==================== HELPERS ====================
+    let _publicRoms = [];
+    let _unsubPublic = null;
+    let _activeBlobUrl = null;
+    let _currentGameName = '';
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function fmtBytes(b) {
+      if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MB';
+      return Math.max(1, Math.round((b || 0) / 1024)) + ' KB';
+    }
+    function setStatus(msg) {
+      const el = document.getElementById('hub-status');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !msg);
+    }
+    function detectCore(name) {
+      const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+      const map = {
+        nes:'nes', unf:'nes', fds:'nes', smc:'snes', sfc:'snes', gba:'gba', agb:'gba',
+        gb:'gb', gbc:'gb', nds:'nds', n64:'n64', z64:'n64', v64:'n64',
+        md:'segaMD', gen:'segaMD', smd:'segaMD', sms:'segaMS', gg:'segaGG', '32x':'sega32x',
+        a26:'atari2600', a78:'atari7800', pbp:'psp', cso:'psp', chd:'psx', cue:'psx',
+        exe:'dos', com:'dos', bat:'dos'
+      };
+      return map[ext] || '';
+    }
+    window.switchTab = function(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+      const panel = document.getElementById('tab-' + name);
+      const btn = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+      if (panel) panel.classList.remove('hidden');
+      if (btn) btn.classList.add('tab-active');
+      if (name === 'private') renderPrivateRoms();
+      if (name === 'saves') renderSavesUI();
+    };
+
+    // ==================== EMULATOR LAUNCHER ====================
+    function launchEmu(sourceUrl, core, gameName, gameId) {
+      const wrap = document.getElementById('stage-wrap');
+      document.getElementById('stage-title').textContent = '🎮 جاري تشغيل: ' + gameName + ' (' + core.toUpperCase() + ')';
+      if (_activeBlobUrl && _activeBlobUrl !== sourceUrl) { try { URL.revokeObjectURL(_activeBlobUrl); } catch (e) {} }
+      _activeBlobUrl = sourceUrl.startsWith('blob:') ? sourceUrl : null;
+      _currentGameName = gameName;
+      bumpPlayerPlay(gameName);
+
+      wrap.innerHTML = '<div id="emu-game-container" class="w-full h-full"></div>';
+      window.EJS_player = '#emu-game-container';
+      window.EJS_core = core;
+      window.EJS_gameUrl = sourceUrl;
+      window.EJS_gameName = getPlayerId() + '__' + gameName;
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_startOnLoaded = true;
+      window.EJS_threads = Boolean(window.crossOriginIsolated);
+      const _ramMb = Number((document.getElementById('emu-ram-select') || {}).value || 1024);
+      window.EJS_cacheLimit = _ramMb * 1024 * 1024;
+      window.EJS_biosUrl = '';
+      window.EJS_language = 'en-US';
+
+      const npServer = localStorage.getItem('abyss_emu_netplay_server') || '';
+      const npGameId = Number(localStorage.getItem('abyss_emu_netplay_id') || '0');
+      if (npServer && npGameId > 0) {
+        window.EJS_netplayServer = npServer;
+        window.EJS_gameID = npGameId;
+      } else {
+        delete window.EJS_netplayServer;
+      }
+
+      window.EJS_onSaveState = async function(e) {
+        try {
+          const stateData = Array.isArray(e) ? e[1] : e;
+          if (!stateData) return;
+          const pid = getPlayerId();
+          const key = `${pid}::${gameId || gameName}::${Date.now()}`;
+          const blob = stateData instanceof Blob ? stateData : new Blob([stateData]);
+          await idbPut('user_saves', { key, playerId: pid, gameName, core, blob, size: blob.size, ts: Date.now() });
+          setStatus('💾 تم حفظ تقدم "' + gameName + '" باسم اللاعب "' + pid + '" محليًا!');
+          refreshStats();
+          renderSavesUI();
+        } catch (err) {}
+      };
+
+      const old = document.getElementById('abyss-ejs-loader');
+      if (old) old.remove();
+      const sc = document.createElement('script');
+      sc.id = 'abyss-ejs-loader';
+      sc.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      sc.onerror = () => { wrap.innerHTML = '<div class="p-4 text-rose-300 text-xs">تعذر تحميل نواة EmulatorJS (تأكد من الإنترنت أول مرة).</div>'; };
+      document.body.appendChild(sc);
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    window.toggleExternalFrame = function(url, label) {
+      const wrap = document.getElementById('stage-wrap');
+      document.getElementById('stage-title').textContent = '🌐 ' + label;
+      wrap.innerHTML = `<iframe src="${url}" class="w-full h-full border-0" allow="fullscreen; gamepad; autoplay"></iframe>`;
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.stopStage = function() {
+      const wrap = document.getElementById('stage-wrap');
+      document.getElementById('stage-title').textContent = '🎮 شاشة التشغيل';
+      wrap.innerHTML = '<div id="emu-game-container" class="w-full h-full flex items-center justify-center">تم الإيقاف. اختر لعبة أخرى للبدء.</div>';
+      if (_activeBlobUrl) { try { URL.revokeObjectURL(_activeBlobUrl); } catch (e) {} _activeBlobUrl = null; }
+    };
+
+    window.saveNetplayConfig = function() {
+      const s = (document.getElementById('netplay-server-input').value || '').trim();
+      const gid = (document.getElementById('netplay-room-id').value || '').trim();
+      localStorage.setItem('abyss_emu_netplay_server', s);
+      localStorage.setItem('abyss_emu_netplay_id', gid);
+      setStatus('✓ تم حفظ إعدادات Netplay.');
+    };
+
+    // ==================== PUBLIC SHARED LIBRARY (NO DELETE ANYWHERE!) ====================
+    window.subscribePublicRoms = function(force) {
+      const fb = window._hubFb;
+      const box = document.getElementById('public-roms-list');
+      if (!fb) { box.innerHTML = '<div class="text-amber-300 text-center py-4 col-span-full">بانتظار الاتصال بقاعدة البيانات...</div>'; return; }
+      if (_unsubPublic && !force) return;
+      if (_unsubPublic) { try { _unsubPublic(); } catch (e) {} }
+      const colRef = fb.collection(fb.db, 'artifacts', fb.appId, 'public', 'data', 'shared_roms');
+      _unsubPublic = fb.onSnapshot(colRef, snap => {
+        const arr = [];
+        snap.forEach(d => { const data = d.data() || {}; if (data.url) arr.push({ id: d.id, ...data }); });
+        arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        _publicRoms = arr;
+        renderPublicRoms();
+      });
+    };
+
+    async function renderPublicRoms() {
+      const box = document.getElementById('public-roms-list');
+      if (!_publicRoms.length) {
+        box.innerHTML = '<div class="text-slate-400 text-center py-4 col-span-full">لا توجد ألعاب عامة بعد. اضغط "إضافة لعبة للقسم العام" لرفع أول لعبة!</div>';
+        return;
+      }
+      const cachedRows = await idbAll('rom_cache');
+      const cachedIds = new Set(cachedRows.map(x => x.id));
+      box.innerHTML = _publicRoms.map(rom => {
+        const ok = cachedIds.has(rom.id);
+        return `<div class="p-3 rounded-2xl bg-black/45 border border-white/10 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold text-white truncate">${esc(rom.name)}</div>
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-300 mt-0.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold uppercase">${esc(rom.core || 'nes')}</span>
+              <span>${fmtBytes(rom.size || 0)}</span>
+              <span class="${ok ? 'text-emerald-300' : 'text-cyan-300'} font-bold">${ok ? 'محمّل محليًا ✓' : 'سحابة ☁️'}</span>
+            </div>
+          </div>
+          <button type="button" onclick="playPublicRom('${esc(rom.id)}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px]">▶ العب</button>
+        </div>`;
+      }).join('');
+    }
+
+    window.uploadPublicRom = async function(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+      const fb = window._hubFb;
+      if (!fb) { setStatus('⚠ قاعدة البيانات غير متصلة.'); return; }
+      const det = detectCore(file.name);
+      const sel = document.getElementById('emu-core-select');
+      if (det) sel.value = det;
+      const core = sel.value || det || 'nes';
+      setStatus('☁️ جاري رفع "' + file.name + '" للقسم العام...');
+      const url = await uploadFileToCloud(file, setStatus);
+      if (!url) { setStatus('✕ تعذر الرفع للسحابة (تحقق من حجم الملف أو إعدادات السحابات).'); return; }
+      const id = 'rom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      await fb.setDoc(fb.doc(fb.db, 'artifacts', fb.appId, 'public', 'data', 'shared_roms', id), {
+        id, name: file.name, core, size: file.size || 0, url, uploader: getPlayerId(), createdAt: Date.now()
+      });
+      await idbPut('rom_cache', { id, blob: file, name: file.name, ts: Date.now() });
+      setStatus('✓ تم إضافة "' + file.name + '" للقسم العام (محمية من الحذف) وحُفظت محليًا!');
+      refreshStats();
+    };
+
+    window.playPublicRom = async function(id) {
+      const rom = _publicRoms.find(x => x.id === id);
+      if (!rom) return;
+      document.getElementById('emu-core-select').value = rom.core || 'nes';
+      const cached = await idbGet('rom_cache', rom.id);
+      if (cached && cached.blob) {
+        setStatus('⚡ فتح فوري من الكاش المحلي (بدون إعادة تحميل)!');
+        launchEmu(URL.createObjectURL(cached.blob), rom.core, rom.name, rom.id);
+        return;
+      }
+      setStatus('⬇ جاري تحميل "' + rom.name + '" مرة واحدة وحفظها محليًا...');
+      try {
+        const res = await fetch(rom.url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        await idbPut('rom_cache', { id: rom.id, blob, name: rom.name, ts: Date.now() });
+        renderPublicRoms();
+        refreshStats();
+        launchEmu(URL.createObjectURL(blob), rom.core, rom.name, rom.id);
+      } catch (e) {
+        launchEmu(rom.url, rom.core, rom.name, rom.id);
+      }
+    };
+
+    // ==================== PRIVATE LOCAL-ONLY LIBRARY ====================
+    window.addPrivateRom = async function(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!file) return;
+      const det = detectCore(file.name);
+      const sel = document.getElementById('emu-core-select');
+      if (det) sel.value = det;
+      const core = sel.value || det || 'nes';
+      const id = 'priv_' + Date.now();
+      await idbPut('private_roms', { id, name: file.name, core, size: file.size || 0, blob: file, ts: Date.now() });
+      setStatus('🔒 تم حفظ "' + file.name + '" في قسمك الخاص فقط (لا يظهر لأي أحد).');
+      renderPrivateRoms();
+    };
+
+    async function renderPrivateRoms() {
+      const box = document.getElementById('private-roms-list');
+      const rows = await idbAll('private_roms');
+      if (!rows.length) { box.innerHTML = '<div class="text-slate-400 text-center py-4 col-span-full">لسه ماضفتش ألعاب خاصة.</div>'; return; }
+      rows.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      box.innerHTML = rows.map(rom => `<div class="p-3 rounded-2xl bg-black/45 border border-fuchsia-400/25 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-extrabold text-white truncate">${esc(rom.name)}</div>
+          <div class="text-[10px] text-slate-300 mt-0.5"><span class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 font-bold uppercase">${esc(rom.core)}</span> • ${fmtBytes(rom.size)} • خاص 🔒</div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="playPrivateRom('${esc(rom.id)}')" class="px-3 py-1.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-extrabold text-[11px]">▶ العب</button>
+          <button type="button" onclick="removePrivateRom('${esc(rom.id)}')" class="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-rose-600/50 text-slate-200 text-[10px]" title="حذف من جهازك فقط">✕</button>
+        </div>
+      </div>`).join('');
+    }
+    window.playPrivateRom = async function(id) {
+      const rom = await idbGet('private_roms', id);
+      if (!rom || !rom.blob) return;
+      document.getElementById('emu-core-select').value = rom.core || 'nes';
+      launchEmu(URL.createObjectURL(rom.blob), rom.core, rom.name, rom.id);
+    };
+    window.removePrivateRom = async function(id) {
+      await idbDelete('private_roms', id);
+      renderPrivateRoms();
+    };
+
+    // ==================== PER-USER SAVE FILES ====================
+    async function renderSavesUI() {
+      const pid = getPlayerId();
+      const box = document.getElementById('saves-list');
+      const all = (await idbAll('user_saves')).filter(s => s.playerId === pid);
+      if (!all.length) { box.innerHTML = '<div class="text-slate-400 text-center py-4">لا توجد ملفات حفظ بعد لهذا اللاعب.</div>'; return; }
+      all.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      box.innerHTML = all.map(s => `<div class="p-3 rounded-2xl bg-black/45 border border-amber-400/25 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-extrabold text-white truncate">${esc(s.gameName)}</div>
+          <div class="text-[10px] text-slate-300">${new Date(s.ts).toLocaleString('ar-EG')} • ${fmtBytes(s.size || 0)}</div>
+        </div>
+        <button type="button" onclick="downloadSave('${esc(s.key)}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600/80 hover:bg-amber-500 text-white font-bold text-[11px]">⬇ تنزيل ملف الحفظ</button>
+      </div>`).join('');
+    }
+    window.downloadSave = async function(key) {
+      const s = await idbGet('user_saves', key);
+      if (!s || !s.blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(s.blob);
+      a.download = `${(s.gameName || 'game').replace(/[^a-zA-Z0-9_.-]/g, '_')}_${getPlayerId()}.state`;
+      a.click();
+    };
+    window.importSaveFile = async function(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = '';
+      if (!f) return;
+      const pid = getPlayerId();
+      const key = `${pid}::import::${Date.now()}`;
+      await idbPut('user_saves', { key, playerId: pid, gameName: f.name, core: 'custom', blob: f, size: f.size || 0, ts: Date.now() });
+      setStatus('✓ تم استيراد ملف الحفظ "' + f.name + '" لملف اللاعب "' + pid + '".');
+      refreshStats();
+      renderSavesUI();
+    };
+
+    // Init
+    document.getElementById('netplay-server-input').value = localStorage.getItem('abyss_emu_netplay_server') || '';
+    document.getElementById('netplay-room-id').value = localStorage.getItem('abyss_emu_netplay_id') || '';
+    refreshStats();
+  </script>
+</body>
+</html>

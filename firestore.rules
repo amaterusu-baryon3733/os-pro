@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public shared ROMs library: everyone can read & add, NOBODY can delete or overwrite!
+    match /artifacts/{appId}/public/data/shared_roms/{romId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // HTML5 Arcade shared lobby, leaderboard, and real-time rooms (NO DELETE)
+    match /artifacts/{appId}/public/data/arcade_rooms/{docId} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+    match /artifacts/{appId}/public/data/arcade_scores/{docId} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+    match /artifacts/{appId}/public/data/arcade_xo_rooms/{docId} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+    match /artifacts/{appId}/public/data/arcade_c4_rooms/{docId} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+
+    // Keep existing app collections working (tighten rules as you add Auth)
+    match /artifacts/{appId}/public/data/{col}/{doc=**} {
+      allow read, write: if true;
+    }
+  }
+}
